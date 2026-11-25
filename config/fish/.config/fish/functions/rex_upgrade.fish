@@ -3,7 +3,8 @@ function rex_upgrade -d 'Install or upgrade Rex from a DMG through a local Homeb
 
     if set -q _flag_help; or test (count $argv) -ne 1
         echo 'Usage: rex_upgrade PATH_TO_DMG'
-        echo 'Example: rex_upgrade ~/Downloads/Rex-0.1.0-2064.dmg'
+        echo 'Examples: rex_upgrade ~/Downloads/Rex-0.1.0-2064.dmg'
+        echo '          rex_upgrade ~/Downloads/Rex-0.1.0-preview.34.dmg'
         echo
         echo 'Writes the ariel/local/rex cask for the DMG, then installs or'
         echo 'upgrades it with brew. Rex is quit first if it is running.'
@@ -17,14 +18,16 @@ function rex_upgrade -d 'Install or upgrade Rex from a DMG through a local Homeb
         return 2
     end
 
-    # Rex builds are distributed as Rex-<version>-<build>.dmg; the cask version
-    # keeps both, so brew sees every new build as an upgrade.
-    set -l parts (string match -r '^Rex-(\d+(?:\.\d+)+)-(\d+)\.dmg$' -- (path basename $dmg))
-    if not set -q parts[3]
-        echo 'rex_upgrade: expected a file named like Rex-0.1.0-2064.dmg' >&2
+    # Keep the build number in the cask version when one is present.
+    set -l parts (string match -r '^Rex-(\d+(?:\.\d+)+(?:-preview\.\d+)?)(?:-(\d+))?\.dmg$' -- (path basename $dmg))
+    if not set -q parts[2]
+        echo 'rex_upgrade: expected a file named like Rex-0.1.0-2064.dmg or Rex-0.1.0-preview.34.dmg' >&2
         return 2
     end
-    set -l rex_version "$parts[2],$parts[3]"
+    set -l rex_version $parts[2]
+    if set -q parts[3]
+        set rex_version "$rex_version,$parts[3]"
+    end
 
     # The path is written into a Ruby string and a file:// URL.
     if string match -qr '["\\\\#\s]' -- $dmg
