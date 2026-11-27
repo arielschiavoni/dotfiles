@@ -5,6 +5,8 @@ brew "atuin"
 brew "openssl@3"
 # Official Amazon AWS command-line interface
 brew "awscli"
+# PostgreSQL client (psql), used by vim-dadbod for Aurora DSQL
+brew "postgresql@17"
 # GNU internationalization (i18n) and localization (l10n) library
 brew "gettext"
 # Text-based UI library

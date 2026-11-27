@@ -276,6 +276,7 @@ apt-get install -y --no-install-recommends \
   imagemagick \
   ffmpeg \
   bubblewrap \
+  postgresql-client \
   passt \
   docker-ce \
   docker-ce-cli \
