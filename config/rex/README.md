@@ -1,29 +1,28 @@
 # Rex
 
-`config/rex/.config/rex/init.lua` is stowed to `~/.config/rex/init.lua`
-on the Mac. It declares `devbox` at `ssh://devbox-rex`.
-`devbox/scripts/ssh-config.sh` generates the SSH alias for Rex alongside the
-interactive `devbox` alias. Rex opens its own SSH connection and reaches the
-guest’s personal server, started on demand by the `rex.socket` user unit.
+`config/rex/.config/rex/init.lua` is the Rex server config: keybindings
+(`rex.bind`), key modes, custom actions (`rex.action`) and settings
+(`rex.set`). It is stowed to `~/.config/rex/init.lua` on the Mac and on the
+devbox (see `STOW_PACKAGES` in `devbox/provision/20-user.sh`), so both servers
+behave the same.
 
-## Client setup
+Each server reads the file on its own machine: the devbox's copy applies to
+devbox sessions in Rex for Mac, the Mac's copy to local sessions. The app's Remote Hosts list is
+stored in the app; see "Rex over SSH" in the devbox README for the connection.
 
-Rex reads `init.lua` in the server process. The host declaration is loaded
-by the Mac’s local server; it does not configure the Mac app’s initial
-connection or local-server startup.
+The server loads the file when it starts. After an edit, on each machine:
 
-In the Mac app, use **Add Remote Host…** and enter `ssh://devbox-rex`.
-Replace any saved entry that points to `~/.ssh/rex-devbox.sock`. The app stores
-this connection separately from the Lua file. You can connect directly from
-the CLI with `rex -S ssh://devbox-rex ls`.
+```sh
+rex config check    # report mistakes without applying
+rex config reload   # apply; connected clients pick it up at once
+rex keymap          # merged bindings, as the running server sees them
+```
 
-This package is kept out of the devbox’s stow list: its host endpoint uses the
-Mac’s SSH alias. Put server-side keybindings and custom actions in the devbox’s
-own Rex config for remote sessions.
-
-Rex loads its Lua config when the server starts. After editing a running
-server’s config, **Reload Config** or `rex config reload` applies it.
+`rex config reload` is refused over a remote connection, so run it on the
+machine itself. The devbox has its own clone of these dotfiles: commit and pull
+there before reloading.
 
 References: [Configuration file](https://www.superlogical.com/rex/docs/customize/config),
-[Lua host declarations](https://www.superlogical.com/rex/docs/reference/lua#hosts-and-other-servers),
-[SSH remote access](https://www.superlogical.com/rex/docs/linux/remote-access#ssh).
+[Keyboard shortcuts](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts),
+[Custom actions](https://www.superlogical.com/rex/docs/customize/actions),
+[Lua API](https://www.superlogical.com/rex/docs/reference/lua).

@@ -299,7 +299,7 @@ if systemctl list-unit-files docker.service >/dev/null 2>&1; then
 fi
 
 # ---------------------------------------------------------------------------
-# rex - personal terminal multiplexer server, reached over SSH
+# rex - personal terminal multiplexer server, reached over SSH or plain HTTP
 #
 # install.sh adds the signed pkgs.superlogical.com apt repo and installs rex.
 # It runs only while rex is missing (or with DEVBOX_APT_UPGRADE=1), because an
@@ -311,6 +311,15 @@ fi
 # socket on for every user, and linger keeps the user manager - and so the
 # socket - available when nobody is logged in. The Rex client connects via
 # ssh://devbox-rex and finds the personal socket as the devbox user.
+#
+# The server also listens on plain HTTP at 127.0.0.1:7297, which Lima forwards
+# to the same port on the Mac. Rex for Mac reaches http:// hosts in-process,
+# while ssh:// hosts go through a helper app that the Mac's endpoint policy
+# (BeyondTrust, TISAX) blocks. Plain HTTP can't identify callers, hence
+# --allow-anonymous: anything on the Mac or in the guest that reaches the port
+# gets full access as devbox. The drop-in lives in /etc so package upgrades
+# keep it; a change takes effect on the next server start, as restarting here
+# would end every session.
 # ---------------------------------------------------------------------------
 # Checks the package, not the command: Ubuntu's Perl rex also installs
 # /usr/bin/rex.
@@ -330,6 +339,16 @@ fi
 if rex_installed; then
   systemctl --global enable rex.socket >/dev/null 2>&1 || log "WARN: rex.socket"
   loginctl enable-linger devbox >/dev/null 2>&1 || log "WARN: enable-linger devbox"
+
+  mkdir -p /etc/systemd/user/rex.service.d
+  cat > /etc/systemd/user/rex.service.d/http-listen.conf << 'EOF'
+[Service]
+ExecStart=
+ExecStart=/usr/bin/rex server run --log-format text --extra-listen http://127.0.0.1:7297 --allow-anonymous
+EOF
+  # A user manager that is already up has rex.service loaded, so it only sees
+  # the drop-in after a reload.
+  systemctl --user -M devbox@ daemon-reload >/dev/null 2>&1 || true
 fi
 
 # ---------------------------------------------------------------------------

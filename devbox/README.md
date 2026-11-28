@@ -107,8 +107,21 @@ Provisioning installs Rex and enables its personal user socket with linger,
 so sessions can stay alive after you disconnect. On the Mac, verify SSH can
 find the guest binary with `ssh devbox-rex rex version`. In Rex for Mac, choose
 **Add Remote Host…** and enter `ssh://devbox-rex`. From the Rex CLI, use
-`rex -S ssh://devbox-rex ls`. See [Rex client setup](../config/rex/README.md)
-if you are switching from the old forwarded socket.
+`rex -S ssh://devbox-rex ls`.
+
+The server reads its config, `~/.config/rex/init.lua`, on its own machine, so
+keybindings and custom actions for devbox sessions go in the guest's file,
+stowed from [`config/rex`](../config/rex/README.md). The Mac app's Remote Hosts
+list is stored in the app.
+
+The server also listens on plain HTTP at `127.0.0.1:7297` in the guest, and
+Lima forwards that port to the Mac. On a Mac where the endpoint policy blocks
+Rex's SSH helper ("Bundle Blocked" for `Rex Server.app`), add
+`http://127.0.0.1:7297` as the remote host instead. The listener runs with
+`--allow-anonymous`: anything that reaches the port gets full access as
+`devbox`. Provisioning writes it as the systemd drop-in
+`/etc/systemd/user/rex.service.d/http-listen.conf`, and it applies from the
+next server start.
 
 ### First boot: secrets setup
 
