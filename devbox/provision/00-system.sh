@@ -301,9 +301,12 @@ fi
 # ---------------------------------------------------------------------------
 # rex - personal terminal multiplexer server, reached over SSH or plain HTTP
 #
-# install.sh adds the signed pkgs.superlogical.com apt repo and installs rex.
-# It runs only while rex is missing (or with DEVBOX_APT_UPGRADE=1), because an
-# upgrade restarts the rex services and ends their sessions.
+# install.sh adds the signed pkgs.superlogical.com apt repo and installs rex
+# from the preview channel. A later run keeps the channel in rex.sources unless
+# --channel names another, so it is always passed. The script runs only while
+# rex is missing, the repo follows another channel, or with
+# DEVBOX_APT_UPGRADE=1, because an upgrade restarts the rex services and ends
+# their sessions.
 #
 # The server is the personal one: it runs as the devbox user, and
 # rex.socket (a systemd user unit) starts it on the first connection to
@@ -328,9 +331,17 @@ rex_installed() {
     | grep -q '^install ok installed Superlogical'
 }
 
-if ! rex_installed || [ "${DEVBOX_APT_UPGRADE:-0}" = 1 ]; then
-  log "installing rex"
-  curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh \
+REX_CHANNEL=preview
+
+rex_channel() {
+  sed -n 's/^Suites: *//p' /etc/apt/sources.list.d/rex.sources 2>/dev/null
+}
+
+if ! rex_installed || [ "$(rex_channel)" != "$REX_CHANNEL" ] \
+  || [ "${DEVBOX_APT_UPGRADE:-0}" = 1 ]; then
+  log "installing rex ($REX_CHANNEL channel)"
+  curl -fsSL https://pkgs.superlogical.com/rex/install.sh \
+    | sh -s -- --channel "$REX_CHANNEL" \
     || log "WARN: rex install failed"
 else
   log "rex already installed ($(rex --version 2>/dev/null || echo unknown))"
