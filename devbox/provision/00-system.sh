@@ -314,8 +314,8 @@ fi
 #
 # The server also listens on plain HTTP at 127.0.0.1:7297, which Lima forwards
 # to the same port on the Mac. Rex for Mac reaches http:// hosts in-process,
-# while ssh:// hosts go through a helper app that the Mac's endpoint policy
-# (BeyondTrust, TISAX) blocks. Plain HTTP can't identify callers, hence
+# while ssh:// hosts go through a helper app that a managed Mac may not be
+# allowed to run. Plain HTTP can't identify callers, hence
 # --allow-anonymous: anything on the Mac or in the guest that reaches the port
 # gets full access as devbox. The drop-in lives in /etc so package upgrades
 # keep it; a change takes effect on the next server start, as restarting here

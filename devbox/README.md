@@ -115,9 +115,9 @@ stowed from [`config/rex`](../config/rex/README.md). The Mac app's Remote Hosts
 list is stored in the app.
 
 The server also listens on plain HTTP at `127.0.0.1:7297` in the guest, and
-Lima forwards that port to the Mac. On a Mac where the endpoint policy blocks
-Rex's SSH helper ("Bundle Blocked" for `Rex Server.app`), add
-`http://127.0.0.1:7297` as the remote host instead. The listener runs with
+Lima forwards that port to the Mac. On a Mac that won't run Rex's SSH helper
+app (`Rex Server.app`), add `http://127.0.0.1:7297` as the remote host
+instead. The listener runs with
 `--allow-anonymous`: anything that reaches the port gets full access as
 `devbox`. Provisioning writes it as the systemd drop-in
 `/etc/systemd/user/rex.service.d/http-listen.conf`, and it applies from the
