@@ -53,6 +53,13 @@ function agent_mention -d 'Pick files with fzf and type them as @mentions into a
         end
     end
 
+    # A Rex block ID (block:...) comes from the Rex binding; rex send types
+    # text as is.
+    if string match -q 'block:*' -- $pane
+        rex send -b $pane (string join ' ' $mentions)' '
+        return
+    end
+
     # -l: literal text, not key names; the trailing space ends the mention
     tmux send-keys -t $pane -l (string join ' ' $mentions)' '
 end

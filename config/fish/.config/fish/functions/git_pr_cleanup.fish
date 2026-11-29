@@ -48,8 +48,17 @@ function git_pr_cleanup -d "Cleanup the current PR worktree, local branch, and t
         end
     end
 
-    # Get current tmux session name
-    set -l session (tmux display-message -p '#S' 2>/dev/null)
+    # Get current tmux session name. In Rex: the session of this terminal
+    # (the popup's block belongs to it), by label and ID.
+    set -l session
+    set -l session_id
+    if _rex_active
+        set -l view (rex session inspect --json 2>/dev/null | jq -r '.label, .session_id')
+        set session $view[1]
+        set session_id $view[2]
+    else
+        set session (tmux display-message -p '#S' 2>/dev/null)
+    end
 
     # Show summary and ask for confirmation
     echo ""
@@ -89,7 +98,10 @@ function git_pr_cleanup -d "Cleanup the current PR worktree, local branch, and t
     git branch -D "$branch" || echo "Warning: Failed to delete branch '$branch'." >&2
 
     # Step 3: kill the tmux session — must be last as it closes this popup
-    if test -n "$session"
+    if test -n "$session_id"
+        echo "Killing Rex session $session ..."
+        rex kill "$session_id"
+    else if test -n "$session"
         echo "Killing tmux session $session ..."
         tmux kill-session -t "$session"
     end

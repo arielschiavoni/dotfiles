@@ -1,11 +1,19 @@
--- Send neovim context to a pi agent running in a tmux pane.
+-- Send neovim context to a pi agent running in a tmux pane, or a Rex pane
+-- (lua/ariel/pi_send_rex.lua; the plugin itself only knows tmux).
 -- Pastes into pi's prompt without submitting (send.append_newline = false),
 -- so the message can still be reviewed and edited before hitting enter.
+local in_rex = vim.env.TMUX == nil and vim.env.REX_BLOCK ~= nil
+
 -- Paste into the pane, then focus it (pi-send has no option for this).
 local function deliver(pane, text)
-  local ok, err = pcall(require("pi_send.tmux").send, pane, text)
+  local backend = in_rex and require("ariel.pi_send_rex") or require("pi_send.tmux")
+  local ok, err = pcall(backend.send, pane, text)
   if not ok then
     vim.notify(tostring(err), vim.log.levels.ERROR)
+    return
+  end
+  if in_rex then
+    backend.focus(pane)
     return
   end
   vim.system({ "tmux", "switch-client", "-t", pane.session_id }):wait()
@@ -33,7 +41,7 @@ local function send(msg, pick)
   -- sends there unconditionally, even when it belongs to another project.
   -- Prefer a pane whose cwd contains ours, and fall back to the picker.
   if not pick then
-    local ok, panes = pcall(ps.panes)
+    local ok, panes = pcall(in_rex and require("ariel.pi_send_rex").panes or ps.panes)
     if ok then
       local cwd = vim.uv.cwd()
       local matches = vim.tbl_filter(function(pane)
@@ -47,7 +55,8 @@ local function send(msg, pick)
     end
   end
 
-  require("pi_send.picker").choose(function(pane)
+  local picker = in_rex and require("ariel.pi_send_rex") or require("pi_send.picker")
+  picker.choose(function(pane)
     if pane then
       deliver(pane, text)
     end

@@ -1,4 +1,10 @@
 function _clone_session -a repo_full_name -d 'Create (or reuse) a tmux session that clones org/repo as a bare repo with worktrees'
+    # In Rex, the Rex twin does the same with a Rex session
+    if _rex_active
+        _rex_clone_session $repo_full_name
+        return
+    end
+
     set -l url "https://github.com/$repo_full_name"
     echo $url
 

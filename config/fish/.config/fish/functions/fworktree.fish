@@ -35,6 +35,12 @@ function fworktree -d 'Select a repo in ~/repos, create a git worktree, and open
     set -l repo_name (basename "$repo_dir")
     set -l session_name "$repo_name/$wt_name"
 
+    # In Rex: the same two tabs in a Rex session
+    if _rex_active
+        _rex_worktree_session "$session_name" "$worktree_dir"
+        return
+    end
+
     # Detached session (avoids tmux session nesting) with two windows
     tmux new-session -d -s "$session_name" -c "$worktree_dir" -n nvim "fish -c 'nvim .'"
     tmux new-window -t "$session_name" -n fish -c "$worktree_dir" fish
