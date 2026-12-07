@@ -8,7 +8,11 @@ function fish_user_key_bindings -d "Custom key bindings, applied after fish inst
     #
     # https://fishshell.com/docs/current/interactive.html#key-bindings
 
-    bind ctrl-n 'nvim .'
+    # ctrl-n: nvim in the current directory. Run as a typed command line so
+    # fish calls fish_title before it starts: a binding that runs nvim itself
+    # leaves the prompt's "fish" as the terminal title, which Rex and tmux
+    # then show as the tab name.
+    bind ctrl-n 'commandline -r "nvim ."; commandline -f execute'
 
     # alt-r: full config reload (see fish_reload). Guarded on an empty command
     # line so it can never discard something you were part-way through typing -
