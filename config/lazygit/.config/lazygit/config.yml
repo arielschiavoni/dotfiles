@@ -404,7 +404,13 @@ os:
   # "{{filename}}", but doesn't support "{{line}}".
   open: ""
   # Command for opening a link. Should contain "{{link}}".
-  openLink: ""
+  # In a Rex pane `rex open` hands the link to the Mac running the Rex app.
+  # Otherwise: `open` on the Mac, else xdg-open (devbox-bridge over ssh).
+  # sh -c: lazygit runs this with $SHELL, which is fish.
+  openLink: >-
+    sh -c 'if [ -n "$REX_BLOCK" ] && command -v rex >/dev/null; then rex open "$1";
+    elif [ "$(uname)" = Darwin ]; then open "$1";
+    else xdg-open "$1"; fi >/dev/null' _ {{link}}
   # CopyToClipboardCmd is the command for copying to clipboard.
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-command-for-copying-to-and-pasting-from-clipboard
   # OSC 52 through tmux (set-clipboard on); the devbox has no xclip or wl-copy.
