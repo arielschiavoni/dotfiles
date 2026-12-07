@@ -3,34 +3,68 @@
 -- backend returns, so the rest of pi-send.lua works on both.
 local M = {}
 
--- Lists the pi blocks in this terminal's session. pi shows as argv0 "pi"
--- (node sets its title); pi-safe as "pi-safe".
+-- Lists the terminal blocks in this terminal's session with the process Rex
+-- reports for each. That is the foreground process group's leader, which is
+-- often not pi itself: `fish -c` (Rex popups and keys) runs pi without job
+-- control, so the leader is fish, and pi-safe execs pasta, which starts bwrap
+-- and pi in namespaces. M.panes looks for pi below it in the process tree.
 local LIST = [[
-local panes = {}
+local blocks = {}
 local view = rex.session.view({}) or {}
 for index, win in ipairs(view.windows or {}) do
   for _, layer in ipairs(win.layers or {}) do
     for _, b in ipairs(layer.blocks or {}) do
       local p = rex.block.call("com.superlogical.terminal", "process", { block_id = b.block_id })
-      local fg = p and p.foreground or {}
-      local name = (fg.argv0 or ""):match("[^/]+$")
-      if name == "pi" or name == "pi-safe" then
-        table.insert(panes, {
+      local fg = p and (p.foreground or p.child)
+      if fg and fg.pid then
+        table.insert(blocks, {
           id = b.block_id,
           session_id = view.session_id,
           session = view.label,
           window_index = index,
           window = win.label,
           title = b.label or "",
-          command = name,
+          pid = fg.pid,
           cwd = fg.cwd or "",
         })
       end
     end
   end
 end
-return { panes = panes }
+return { blocks = blocks }
 ]]
+
+local PI = { pi = true, ["pi-safe"] = true }
+
+-- Children and program name (argv0's basename; node sets pi's to "pi") of
+-- every process on this machine.
+local function process_table()
+  local children, names = {}, {}
+  local out = vim.system({ "ps", "-eo", "pid=,ppid=,args=" }):wait().stdout or ""
+  for line in out:gmatch("[^\n]+") do
+    local pid, ppid, args = line:match("^%s*(%d+)%s+(%d+)%s+(.*)$")
+    if pid then
+      pid, ppid = tonumber(pid), tonumber(ppid)
+      names[pid] = (args:match("^(%S+)") or ""):match("([^/]+)$")
+      children[ppid] = children[ppid] or {}
+      table.insert(children[ppid], pid)
+    end
+  end
+  return children, names
+end
+
+-- The name of the first pi process at or below PID, or nil.
+local function find_pi(pid, children, names)
+  if PI[names[pid]] then
+    return names[pid]
+  end
+  for _, child in ipairs(children[pid] or {}) do
+    local name = find_pi(child, children, names)
+    if name then
+      return name
+    end
+  end
+end
 
 -- A paste event, so pi gets a bracketed paste, as tmux paste-buffer gives.
 local PASTE = [[
@@ -51,7 +85,16 @@ local function run(cmd, opts)
 end
 
 function M.panes()
-  return vim.json.decode(run({ "rex", "do", "-e", LIST, "--json" })).panes or {}
+  local blocks = vim.json.decode(run({ "rex", "do", "-e", LIST, "--json" })).blocks or {}
+  local children, names = process_table()
+  local panes = {}
+  for _, block in ipairs(blocks) do
+    block.command = find_pi(block.pid, children, names)
+    if block.command then
+      table.insert(panes, block)
+    end
+  end
+  return panes
 end
 
 function M.send(pane, text)
