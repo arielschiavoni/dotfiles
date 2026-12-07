@@ -218,9 +218,9 @@ alt-shift-k = ['join-with up', 'mode main']
 alt-shift-l = ['join-with right', 'mode main']
 
 
-# workspace 1 -> Ghostty
+# workspace 1 -> Rex
 [[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'
+if.app-id = 'com.superlogical.rex'
 run = 'move-node-to-workspace 1'
 
 # Chrome window opened from workspace 1 (markdown preview)
