@@ -3,6 +3,7 @@
   "defaultProvider": "github-copilot",
   "defaultModel": "gpt-6.1-terra",
   "defaultThinkingLevel": "medium",
+  "theme": "tokyonight",
   "enableInstallTelemetry": false,
   "quietStartup": false,
   "defaultProjectTrust": "always",
