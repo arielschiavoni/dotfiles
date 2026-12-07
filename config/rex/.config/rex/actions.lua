@@ -128,6 +128,21 @@ rex.action({
 
 -- Sessions -------------------------------------------------------------------
 
+-- prefix 0-5: jump to a session by label (switch-client -t NAME).
+rex.action({
+  name = "goto_session",
+  title = "Go to Session by Name",
+  category = CATEGORY,
+  args = { label = "string" },
+  run = function(ctx, args)
+    local id, server = h.session_by_label(ctx, args.label)
+    if id == nil then
+      error("no session named " .. args.label, 0)
+    end
+    h.select_session(ctx, id, server)
+  end,
+})
+
 -- C-`: back to the last session. Steps back through
 -- focus history to the latest block outside this session, then shows it.
 rex.action({

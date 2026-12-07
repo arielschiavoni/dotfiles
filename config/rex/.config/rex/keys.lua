@@ -87,6 +87,14 @@ rex.bind("ctrl+shift+k", "session.next")
 -- app, so there is nothing to detach: switch hosts instead.
 rex.bind("alt+`", "client.host.switch")
 
+-- 0-5: direct access to sessions
+prefix("0", "goto_session", { label = "base" })
+prefix("1", "goto_session", { label = "notes" })
+prefix("2", "goto_session", { label = "falcon-renderer/main" })
+prefix("3", "goto_session", { label = "site-search/main" })
+prefix("4", "goto_session", { label = "audi-genius/main" })
+prefix("5", "goto_session", { label = "fa-genius/main" })
+
 -- git table (prefix g) ---------------------------------------------------------
 --
 -- The fish functions detect Rex (REX_BLOCK set, TMUX unset) and create and
