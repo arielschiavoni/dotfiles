@@ -306,7 +306,7 @@ fi
 # --channel names another, so it is always passed. The script runs only while
 # rex is missing, the repo follows another channel, or with
 # DEVBOX_APT_UPGRADE=1, because an upgrade restarts the rex services and ends
-# their sessions.
+# the programs in their sessions.
 #
 # The server is the personal one: it runs as the devbox user, and
 # rex.socket (a systemd user unit) starts it on the first connection to
@@ -317,7 +317,7 @@ fi
 #
 # Earlier versions added an anonymous plain-HTTP listener on 127.0.0.1:7297
 # through a drop-in; removing it closes that port from the next server start,
-# as restarting here would end every session.
+# as restarting here would end every program in the sessions.
 # ---------------------------------------------------------------------------
 # Checks the package, not the command: Ubuntu's Perl rex also installs
 # /usr/bin/rex.
