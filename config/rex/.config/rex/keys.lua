@@ -87,14 +87,6 @@ rex.bind("ctrl+shift+k", "session.next")
 -- app, so there is nothing to detach: switch hosts instead.
 rex.bind("alt+`", "client.host.switch")
 
--- 0-5: direct access to sessions
-prefix("0", "goto_session", { label = "base" })
-prefix("1", "goto_session", { label = "notes" })
-prefix("2", "goto_session", { label = "falcon-renderer/main" })
-prefix("3", "goto_session", { label = "site-search/main" })
-prefix("4", "goto_session", { label = "audi-genius/main" })
-prefix("5", "goto_session", { label = "fa-genius/main" })
-
 -- git table (prefix g) ---------------------------------------------------------
 --
 -- The fish functions detect Rex (REX_BLOCK set, TMUX unset) and create and
@@ -187,16 +179,6 @@ prefix("n", "client.tab.next") -- (p stays gopass, as in tmux.conf)
 prefix("w", "pane.go_to") -- choose-tree
 prefix("shift+4", "session.rename") -- $ rename-session
 prefix("shift+;", "client.palette.toggle") -- : command-prompt
-
--- tmux-thumbs (thumbs/) ---------------------------------------------------
---
--- prefix Space: a hint on each URL, path, hash, ... on screen. A hint copies
--- its text; Shift and the hint also opens it (@thumbs-upcase-command).
-require("thumbs").setup({
-  key = PREFIX .. ">space",
-  category = "Custom",
-  patterns = require("thumbs.patterns"), -- the @thumbs-regexp-N
-})
 
 -- resize mode ----------------------------------------------------------------
 --

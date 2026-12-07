@@ -2,6 +2,11 @@
 -- blocks tmux.conf leans on (#{pane_current_path}, display-popup,
 -- split-window -c, send-keys). Everything here runs inside an action's `run`,
 -- never at load time, except the fish lookup below.
+--
+-- Rex for Mac runs every action on the Mac, from the Mac server's config,
+-- also for a session on the devbox. Then ctx.server is set: rex.session and
+-- rex.block calls go to the devbox, while rex.exec, io and os.getenv stay on
+-- the Mac. So paths and commands come from the session's own terminal.
 
 local M = {}
 
@@ -12,7 +17,8 @@ M.SHELL = "com.superlogical.terminal.shell"
 -- they run as `fish -c CMD`. Rex's default login shell would start fish twice
 -- (~70ms per popup); shell = "none" starts it once, but then fish must be
 -- found without a PATH, which differs per machine. The mise path is where the
--- devbox installs fish (devbox/provision/20-user.sh).
+-- devbox installs fish (devbox/provision/20-user.sh). This is the fish of the
+-- machine that loaded the config, for sessions on that machine.
 local function find_fish()
   local home = os.getenv("HOME") or ""
   local candidates = {
@@ -41,20 +47,17 @@ function M.quote(s)
 end
 
 -- Terminal options that run CMD (fish syntax) through `fish -c`. Without a
--- known fish binary, fall back to the login shell finding fish on its PATH.
-function M.fish_options(cmd, cwd)
-  local opts = { cwd = cwd }
-  if M.FISH then
-    opts.shell = "none"
-    opts.command = { M.FISH, "-c", cmd }
-  else
-    opts.command = { "fish", "-c", cmd }
+-- fish path, the login shell finds fish on its PATH.
+function M.fish_options(cmd, cwd, fish)
+  if fish then
+    return { cwd = cwd, shell = "none", command = { fish, "-c", cmd } }
   end
-  return opts
+  return { cwd = cwd, command = { "fish", "-c", cmd } }
 end
 
--- Run CMD through fish and return its trimmed stdout, or nil. Through fish so
--- the PATH from conf.d applies: an app-started server has a bare PATH.
+-- Run CMD through fish on this machine and return its trimmed stdout, or nil.
+-- Through fish so the PATH from conf.d applies: an app-started server has a
+-- bare PATH.
 function M.sh(cmd, opts)
   local argv = { M.FISH or "fish", "-c", cmd }
   local r = rex.exec(argv, opts or { timeout = 20 })
@@ -64,28 +67,89 @@ function M.sh(cmd, opts)
   return (r.stdout:gsub("%s+$", ""))
 end
 
+-- M.sh on the machine of the action's session. For a session on another
+-- server, that server's `sh` action (actions.lua) runs it from its own
+-- config. The app relays the call and gives it 10 seconds.
+function M.session_sh(ctx, cmd)
+  if not ctx.server then
+    return M.sh(cmd)
+  end
+  local r, err = rex.server(ctx.server).call("client.action", { action = "sh", args = { cmd = cmd } })
+  if err ~= nil then
+    error(err, 0)
+  end
+  return r.result and r.result.stdout
+end
+
 local function url_decode(s)
   return (s:gsub("%%(%x%x)", function(hex)
     return string.char(tonumber(hex, 16))
   end))
 end
 
--- tmux's #{pane_current_path}: the working directory of the block's
--- foreground process (nvim, a shell, ...), else the last directory the shell
--- reported with OSC 7 (file://host/path).
-function M.block_cwd(block_id)
-  if block_id == nil then
-    return nil
+-- Fish: the working directory of PID or, when it cannot be read (login, which
+-- runs as root), of its oldest readable descendant. A pane started with a
+-- command (`fish -c pi`) has no job control, so its foreground process group
+-- is login's and Rex reports login as the foreground process.
+function M.cwd_of_tree_cmd(pid)
+  return table.concat({
+    "set -l queue " .. tostring(pid),
+    "set -l tree (ps -A -o pid= -o ppid=)",
+    "while set -q queue[1]",
+    "  set -l p $queue[1]",
+    "  set -e queue[1]",
+    "  set -l d",
+    "  if test -d /proc/$p",
+    "    set d (readlink /proc/$p/cwd 2>/dev/null)",
+    "  else",
+    "    set d (lsof -a -p $p -d cwd -Fn 2>/dev/null | string replace -rf '^n' '')",
+    "  end",
+    '  if test -n "$d"',
+    "    echo $d",
+    "    exit 0",
+    "  end",
+    "  for l in $tree",
+    "    set -l f (string split -n ' ' -- $l)",
+    '    test "$f[2]" = $p; and set -a queue $f[1]',
+    "  end",
+    "end",
+    "exit 1",
+  }, "\n")
+end
+
+-- The focused block's machine, read from its terminal:
+--   cwd   tmux's #{pane_current_path}: the working directory of the
+--         foreground process (nvim, a shell, ...), else the last directory
+--         the shell reported with OSC 7 (file://host/path)
+--   fish  the fish for commands there: the pane's shell when it is fish,
+--         else M.FISH for a session on this machine
+--   home  the home directory there
+function M.block_info(ctx)
+  local info = { fish = not ctx.server and M.FISH or nil }
+  if ctx.block_id == nil then
+    return info
   end
-  local p = rex.block.call(M.TERMINAL, "process", { block_id = block_id })
-  if p and p.foreground and p.foreground.cwd then
-    return p.foreground.cwd
+  local p = rex.block.call(M.TERMINAL, "process", { block_id = ctx.block_id }) or {}
+  info.home = p.home
+  if p.child and p.child.name == "fish" and p.child.invoked_path then
+    info.fish = p.child.invoked_path
   end
-  local w = rex.block.call(M.TERMINAL, "pwd", { block_id = block_id })
-  if w and w.pwd then
-    return url_decode((w.pwd:gsub("^file://[^/]*", "")))
+  if p.foreground and p.foreground.cwd then
+    info.cwd = p.foreground.cwd
+  else
+    local w = rex.block.call(M.TERMINAL, "pwd", { block_id = ctx.block_id })
+    if w and w.pwd then
+      info.cwd = url_decode((w.pwd:gsub("^file://[^/]*", "")))
+    end
   end
-  return nil
+  local root = p.foreground or p.child
+  if info.cwd == nil and root and root.pid then
+    local d = M.session_sh(ctx, M.cwd_of_tree_cmd(root.pid))
+    if d and d ~= "" then
+      info.cwd = d
+    end
+  end
+  return info
 end
 
 -- Name of the block's foreground process, such as "nvim" or "fish".
@@ -114,9 +178,11 @@ end
 -- Prefix for popup commands: hands the client that pressed the key to the rex
 -- CLI inside, so `rex do session.select` in the fish functions switches that
 -- app (several apps can be connected: the Mac, an iPad). Only for keys and the
--- palette: from the CLI, ctx.client_id is the CLI itself.
+-- palette: from the CLI, ctx.client_id is the CLI itself. For a session on
+-- another server it names the app on this server, so it is left out there
+-- and `rex do` picks the only connected app.
 local function client_env(ctx)
-  if ctx.client_id and (ctx.origin == "key" or ctx.origin == "palette") then
+  if ctx.client_id and not ctx.server and (ctx.origin == "key" or ctx.origin == "palette") then
     return "set -gx REX_CLIENT " .. M.quote(ctx.client_id) .. "; "
   end
   return ""
@@ -132,9 +198,10 @@ end
 --   label  pane label, shown in the pane header (tmux -T)
 function M.popup(ctx, opts)
   local w, h = opts.w or 0.55, opts.h or 0.3
+  local info = M.block_info(ctx)
   local cwd = opts.cwd
   if cwd == true then
-    cwd = M.block_cwd(ctx.block_id)
+    cwd = info.cwd
   end
   local cmd = client_env(ctx) .. opts.cmd
   if opts.hold then
@@ -148,7 +215,7 @@ function M.popup(ctx, opts)
     layout = rex.layout.block({
       flavor = M.SHELL,
       label = opts.label,
-      options = M.fish_options(cmd, cwd),
+      options = M.fish_options(cmd, cwd, info.fish),
     }),
   })
   if err ~= nil then
@@ -161,8 +228,8 @@ end
 -- (side by side, tmux -h) or "down" (stacked, tmux -v). Without cmd the new
 -- block runs an interactive login shell.
 function M.split(ctx, direction, cmd)
-  local cwd = M.block_cwd(ctx.block_id)
-  local options = cmd and M.fish_options(cmd, cwd) or { cwd = cwd }
+  local info = M.block_info(ctx)
+  local options = cmd and M.fish_options(cmd, info.cwd, info.fish) or { cwd = info.cwd }
   local r, err = rex.session.new_split({
     anchor_id = ctx.block_id,
     direction = direction == "down" and "vertical" or "horizontal",
@@ -176,16 +243,27 @@ function M.split(ctx, direction, cmd)
   return r
 end
 
--- tmux new-window [-n label] -c '#{pane_current_path}' [cmd].
+-- tmux new-window [-n label] -c '#{pane_current_path}' [cmd]. The app keeps
+-- showing its selected tab, so it is asked to go to the new one. It learns of
+-- the tab from a server event, and a go-to-tab that arrives first fails as
+-- "not available", so the action waits a moment before returning.
 function M.new_window(ctx, label, cmd)
-  local cwd = M.block_cwd(ctx.block_id)
-  local options = cmd and M.fish_options(cmd, cwd) or { cwd = cwd }
+  local info = M.block_info(ctx)
+  local options = cmd and M.fish_options(cmd, info.cwd, info.fish) or { cwd = info.cwd }
   local r, err = rex.session.new_window({
     window_label = label,
     layout = rex.layout.block({ flavor = M.SHELL, options = options }),
   })
   if err ~= nil then
     error(err, 0)
+  end
+  local view = rex.session.view({}) or {}
+  for i, win in ipairs(view.windows or {}) do
+    if win.window_id == r.window_id then
+      rex.exec({ "sleep", ctx.server and "0.3" or "0.15" })
+      rex.client.queue("client.tab.goto", { index = i })
+      break
+    end
   end
   return r
 end
@@ -195,21 +273,77 @@ function M.send_line(ctx, text)
   rex.block.call(M.TERMINAL, "write", { block_id = ctx.block_id, data = text .. "\r" })
 end
 
--- Session ID for an exact label, or nil.
-function M.session_by_label(label)
-  local list = rex.call("session.list") or {}
-  for _, s in ipairs(list.sessions or {}) do
+local function find_label(list, label)
+  for _, s in ipairs((list or {}).sessions or {}) do
     if s.label == label then
       return s.session_id
     end
   end
-  return nil
 end
 
--- Show a session in the app that ran the action (tmux switch-client). Queued:
--- the client performs it after `run` returns.
-function M.select_session(session_id)
-  rex.client.queue("session.select", { session_id = session_id })
+-- Session ID for an exact label and the server that holds it (nil for this
+-- one), or nil. The current session's server comes first, so `base`, which
+-- both machines have, stays on the current machine; then the other hosts.
+-- From a devbox session the Mac's own sessions are out of reach: rex.call
+-- goes to the devbox and rex.servers() lists only the remote hosts.
+function M.session_by_label(ctx, label)
+  local id = find_label(rex.call("session.list"), label)
+  if id then
+    return id, ctx.server
+  end
+  for _, server in ipairs(rex.servers() or {}) do
+    if server ~= ctx.server then
+      id = find_label(rex.server(server).call("session.list"), label)
+      if id then
+        return id, server
+      end
+    end
+  end
+end
+
+-- The app's client on a remote server: the one attached to the action's
+-- session there, else the first app.
+local function remote_app(ctx, server)
+  local list, err = rex.server(server).call("client.list")
+  if err ~= nil then
+    error(err, 0)
+  end
+  local first
+  for _, c in ipairs(list.clients or {}) do
+    if c.info and c.info.kind == "app" then
+      first = first or c.client_id
+      for _, sid in ipairs(c.session_ids or {}) do
+        if server == ctx.server and sid == ctx.session_id then
+          return c.client_id
+        end
+      end
+    end
+  end
+  return first
+end
+
+-- Show a session in the app that ran the action (tmux switch-client).
+-- server is the host that holds the session, nil for this one. The app looks
+-- up a queued session.select on this server only, so a session on another
+-- host goes through that host's connection to the app (client.perform),
+-- which needs Remote Control on in Rex's Settings > General.
+function M.select_session(ctx, session_id, server)
+  if server == nil then
+    rex.client.queue("session.select", { session_id = session_id })
+    return
+  end
+  local client = remote_app(ctx, server)
+  if client == nil then
+    error("no Rex app connected to " .. server, 0)
+  end
+  local _, err = rex.server(server).call("client.perform", {
+    client_id = client,
+    action = "session.select",
+    args = { session_id = session_id },
+  })
+  if err ~= nil then
+    error(tostring(err) .. " (is Remote Control on in Rex's Settings > General?)", 0)
+  end
 end
 
 return M

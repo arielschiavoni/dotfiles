@@ -16,3 +16,24 @@
 
 require("actions")
 require("keys")
+
+-- Migrated from tmux (~/.config/tmux/tmux.conf + tokyonight.conf) -------------
+-- keys.lua already binds every tmux key; these are the translated lines whose
+-- keys it leaves free. The repeat mode is a second way into repeatable resize
+-- (keys.lua's resize mode is the first): ctrl+a ctrl+r, then H/J/K/L.
+rex.mode("repeat", { exclusive = true })
+rex.bind("ctrl+a>ctrl+r", "client.mode.enter", { name = "repeat" })
+rex.bind("repeat/enter", "client.mode.exit")
+rex.bind("repeat/escape", "client.mode.exit")
+rex.bind("repeat/shift+h", "pane.resize", { amount = 5, direction = "left" })
+rex.bind("repeat/shift+j", "pane.resize", { amount = 5, direction = "down" })
+rex.bind("repeat/shift+k", "pane.resize", { amount = 5, direction = "up" })
+rex.bind("repeat/shift+l", "pane.resize", { amount = 5, direction = "right" })
+
+-- Migrated from Ghostty (~/.config/ghostty/config) ----------------------------
+rex.bind("cmd+r", "client.config.reload")
+
+-- cmd+k clears the terminal, as in Ghostty; the session picker moves to
+-- shift+cmd+k.
+rex.bind("cmd+k", "com.superlogical.terminal.clear")
+rex.bind("shift+cmd+k", "session.switch")

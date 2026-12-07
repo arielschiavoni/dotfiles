@@ -128,21 +128,6 @@ rex.action({
 
 -- Sessions -------------------------------------------------------------------
 
--- prefix 0-5: jump to a session by label (switch-client -t NAME).
-rex.action({
-  name = "goto_session",
-  title = "Go to Session by Name",
-  category = CATEGORY,
-  args = { label = "string" },
-  run = function(_, args)
-    local id = h.session_by_label(args.label)
-    if id == nil then
-      error("no session named " .. args.label, 0)
-    end
-    h.select_session(id)
-  end,
-})
-
 -- C-`: back to the last session. Steps back through
 -- focus history to the latest block outside this session, then shows it.
 rex.action({
@@ -155,20 +140,28 @@ rex.action({
       error(err, 0)
     end
     if r.reversed then
-      h.select_session(r.session_id)
+      h.select_session(ctx, r.session_id, ctx.server)
     end
   end,
 })
 
--- prefix a: pick a zoxide directory and open the session named after it,
--- creating the session in that directory when there is none.
+-- prefix a: pick a zoxide directory and open the session named after its last
+-- two directories (audi-genius/main, as sesh names worktrees), creating the
+-- session in that directory when there is none. The directories come from the
+-- machine of the current session. The picker has a fixed width, so the
+-- session name is the title and the full path the subtitle.
+local function session_name(dir)
+  dir = dir:gsub("/+$", "")
+  return dir:match("([^/]+/[^/]+)$") or dir:match("([^/]+)$") or dir
+end
+
 rex.action({
   name = "session_from_directory",
   title = "Session from Directory…",
   category = CATEGORY,
-  run = function()
-    local out = h.sh("zoxide query --list") or ""
-    local home = os.getenv("HOME") or ""
+  run = function(ctx)
+    local out = h.session_sh(ctx, "zoxide query --list") or ""
+    local home = h.block_info(ctx).home or os.getenv("HOME") or ""
     local items = {}
     for dir in out:gmatch("[^\n]+") do
       if #items >= 2000 then
@@ -178,15 +171,16 @@ rex.action({
       if home ~= "" and dir:sub(1, #home) == home then
         short = "~" .. dir:sub(#home + 1)
       end
-      table.insert(items, { id = dir, title = short, icon = "folder" })
+      table.insert(items, { id = dir, title = session_name(dir), subtitle = short, icon = "folder" })
     end
     local dir = rex.ui.pick({ title = "Session from directory", placeholder = "directory", items = items })
     if dir == nil then
       return
     end
-    local label = dir:match("([^/]+)/*$") or dir
-    local id = h.session_by_label(label)
+    local label = session_name(dir)
+    local id, server = h.session_by_label(ctx, label)
     if id == nil then
+      server = ctx.server
       local r, err = rex.call("session.create", {
         label = label,
         initial_windows = {
@@ -198,7 +192,20 @@ rex.action({
       end
       id = r.session_id
     end
-    h.select_session(id)
+    h.select_session(ctx, id, server)
+  end,
+})
+
+-- Internal: a command on this server's machine, for helpers.session_sh in the
+-- Mac app's actions on devbox sessions. Short timeout: the app relays the call
+-- for 10 seconds.
+rex.action({
+  name = "sh",
+  title = "Run a Command on This Server (internal)",
+  category = CATEGORY,
+  args = { cmd = "string" },
+  run = function(_, args)
+    return { stdout = h.sh(args.cmd, { timeout = 8 }) }
   end,
 })
 

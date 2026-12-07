@@ -109,10 +109,12 @@ find the guest binary with `ssh devbox-rex rex version`. In Rex for Mac, choose
 **Add Remote Host…** and enter `ssh://devbox-rex`. From the Rex CLI, use
 `rex -S ssh://devbox-rex ls`.
 
-The server reads its config, `~/.config/rex/init.lua`, on its own machine, so
-keybindings and custom actions for devbox sessions go in the guest's file,
-stowed from [`config/rex`](../config/rex/README.md). The Mac app's Remote Hosts
-list is stored in the app.
+The server reads its config, `~/.config/rex/init.lua`, on its own machine,
+stowed from [`config/rex`](../config/rex/README.md). Rex for Mac takes
+keybindings and custom actions from its local server, also for devbox
+sessions, so it needs that server running; see the config's README. The
+guest's file serves the `sh` action those actions call and clients without a
+local server. The Mac app's Remote Hosts list is stored in the app.
 
 The server also listens on plain HTTP at `127.0.0.1:7297` in the guest, and
 Lima forwards that port to the Mac. On a Mac that won't run Rex's SSH helper

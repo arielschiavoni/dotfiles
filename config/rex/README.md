@@ -6,9 +6,44 @@
 devbox (see `STOW_PACKAGES` in `devbox/provision/20-user.sh`), so both servers
 behave the same.
 
-Each server reads the file on its own machine: the devbox's copy applies to
-devbox sessions in Rex for Mac, the Mac's copy to local sessions. The app's Remote Hosts list is
-stored in the app; see "Rex over SSH" in the devbox README for the connection.
+Each server reads the file on its own machine. Rex for Mac takes its
+bindings and custom actions from its own local server, so the Mac's copy
+applies to every session in the app, devbox sessions included. Its actions
+run on the Mac: `rex.session` and `rex.block` calls reach the devbox, but
+`rex.exec`, `io` and `os.getenv` stay on the Mac. `helpers.lua` therefore
+takes the directory, fish and home from the pane's terminal, and runs
+commands on the devbox through its `sh` action. The devbox's copy serves
+clients without a server of their own, such as Rex for iOS. The app's Remote
+Hosts list is stored in the app; see "Rex over SSH" in the devbox README for
+the connection.
+
+### Local server on the managed Mac
+
+Rex for Mac is installed by dragging it from the DMG to `/Applications`, and
+updates itself.
+
+Without the app's local server, `ctrl+a` sequences and the palette's Custom
+actions do nothing: the app still gets the devbox keymap, but never sends it
+an action. The app starts the server from a copy of the bundled one, at
+`~/Library/Application Support/com.superlogical.rex/RexServer/Versions/BUILD/Rex Server.app`.
+This Mac kills binaries run from outside `/Applications` with SIGKILL
+(exit 137): the bundled
+`/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex`
+runs, while the same file copied anywhere else is killed. The `rex` CLI links
+to the bundled binary, so `rex server start` worked while the app's start
+failed.
+
+A path through a symlink runs the binary it points to, so replacing the copy
+with a symlink to the bundled server lets the app start it. An app update
+copies the new build to a new directory, so the keys stop working again. Then
+run the fish function `rex_server_link`, which links the installed build's
+copy and checks that the server runs. `--restart` also quits and reopens Rex:
+
+```fish
+rex_server_link --restart
+```
+
+`rex client ls` (without `-S`) lists the app once it is connected.
 
 The server loads the file when it starts. After an edit, on each machine:
 
@@ -79,12 +114,6 @@ shows it in the app (tmux `switch-client`).
   `nvim/lua/ariel/pi_send_rex.lua` finds the pi blocks and pastes into them.
 - `` C-` `` runs `last_session`: back through focus history to the latest
   session other than this one.
-- tmux-thumbs (`prefix Space`) is
-  [rex-thumbs](https://github.com/chaosteil/rex-thumbs), copied into
-  `thumbs/` at 9ce3232. Shift and a hint opens the text, as
-  `@thumbs-upcase-command` did; `thumbs/patterns.lua` holds the
-  `@thumbs-regexp-N` patterns. Tests: `rex do thumbs/test/patterns_test.lua`
-  (and `matcher_test.lua`), run from `~/.config/rex`.
 
 References: [Configuration file](https://www.superlogical.com/rex/docs/customize/config),
 [Keyboard shortcuts](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts),

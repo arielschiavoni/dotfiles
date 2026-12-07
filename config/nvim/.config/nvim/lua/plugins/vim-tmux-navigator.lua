@@ -24,6 +24,11 @@ end
 
 return {
   "christoomey/vim-tmux-navigator",
+  -- The plugin's own C-h/j/k/l maps replace the ones below once lazy.nvim
+  -- loads it, and they only move between nvim windows outside tmux.
+  init = function()
+    vim.g.tmux_navigator_no_mappings = 1
+  end,
   cmd = {
     "TmuxNavigateLeft",
     "TmuxNavigateDown",
