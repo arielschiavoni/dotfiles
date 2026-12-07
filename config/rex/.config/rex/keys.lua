@@ -103,7 +103,7 @@ prefix("5", "goto_session", { label = "fa-genius/main" })
 popup("g>w", "fworktree", 0.55, 0.3, { hold = true, label = "fworktree" })
 popup("g>c", "fclone", 0.55, 0.3, { hold = true, label = "fclone" })
 popup("g>shift+c", "fclone_url", 0.55, 0.15, { hold = true, label = " Clone repo from URL " })
-popup("g>d", "gh dash", 1, 1, { label = "gh dash" })
+popup("g>d", "gh dash", 1, 1, { label = "gh dash", title = "gh-dash" })
 popup("g>x", "git_pr_cleanup", 0.55, 0.3, { label = "git_pr_cleanup" })
 popup("g>shift+x", "git_pr_cleanup --force", 0.55, 0.3, { label = "git_pr_cleanup --force" })
 -- typed into the pane: GITHUB_TOKEN must land in the calling shell

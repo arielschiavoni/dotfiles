@@ -46,9 +46,24 @@ function M.quote(s)
   return "'" .. tostring(s):gsub("\\", "\\\\"):gsub("'", "\\'") .. "'"
 end
 
+-- Program name for a pane's title: the basename of CMD's first word, as
+-- fish_title does ("lazygit", "hunk", "gh").
+function M.command_name(cmd)
+  local word = tostring(cmd):match("^%s*([^%s;|&]+)") or ""
+  return word:match("([^/]+)$") or word
+end
+
 -- Terminal options that run CMD (fish syntax) through `fish -c`. Without a
--- fish path, the login shell finds fish on its PATH.
-function M.fish_options(cmd, cwd, fish)
+-- fish path, the login shell finds fish on its PATH. The pane's title is set
+-- first, to TITLE or CMD's program name: `fish -c` never runs fish_title, and
+-- without job control Rex sees fish as the foreground process, so the pane
+-- would show "fish" while lazygit or hunk runs. Programs that set their own
+-- title (nvim with 'title', pi) replace it.
+function M.fish_options(cmd, cwd, fish, title)
+  title = title or M.command_name(cmd)
+  if title ~= "" then
+    cmd = "printf '\\033]2;%s\\007' " .. M.quote(title) .. "; " .. cmd
+  end
   if fish then
     return { cwd = cwd, shell = "none", command = { fish, "-c", cmd } }
   end
@@ -196,6 +211,7 @@ end
 --   hold   keep the popup open when cmd fails, so the error stays readable
 --          (tmux -EE). Without it Rex still keeps a failure under 250ms open.
 --   label  pane label, shown in the pane header (tmux -T)
+--   title  terminal title, the tab's name; defaults to cmd's program name
 function M.popup(ctx, opts)
   local w, h = opts.w or 0.55, opts.h or 0.3
   local info = M.block_info(ctx)
@@ -215,7 +231,7 @@ function M.popup(ctx, opts)
     layout = rex.layout.block({
       flavor = M.SHELL,
       label = opts.label,
-      options = M.fish_options(cmd, cwd, info.fish),
+      options = M.fish_options(cmd, cwd, info.fish, opts.title or M.command_name(opts.cmd)),
     }),
   })
   if err ~= nil then

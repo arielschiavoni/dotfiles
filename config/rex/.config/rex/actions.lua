@@ -24,6 +24,7 @@ rex.action({
     here = "boolean?",
     hold = "boolean?",
     label = "string?",
+    title = "string?",
   },
   run = function(ctx, args)
     h.popup(ctx, {
@@ -33,6 +34,7 @@ rex.action({
       cwd = args.here and true or args.cwd,
       hold = args.hold,
       label = args.label,
+      title = args.title,
     })
   end,
 })
