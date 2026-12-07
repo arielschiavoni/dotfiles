@@ -116,14 +116,9 @@ sessions, so it needs that server running; see the config's README. The
 guest's file serves the `sh` action those actions call and clients without a
 local server. The Mac app's Remote Hosts list is stored in the app.
 
-The server also listens on plain HTTP at `127.0.0.1:7297` in the guest, and
-Lima forwards that port to the Mac. On a Mac that won't run Rex's SSH helper
-app (`Rex Server.app`), add `http://127.0.0.1:7297` as the remote host
-instead. The listener runs with
-`--allow-anonymous`: anything that reaches the port gets full access as
-`devbox`. Provisioning writes it as the systemd drop-in
-`/etc/systemd/user/rex.service.d/http-listen.conf`, and it applies from the
-next server start.
+Rex for Mac runs `ssh://` hosts through its server helper app
+(`Rex Server.app`); on the managed Mac that needs `rex_server_link`, see the
+config's README.
 
 ### First boot: secrets setup
 

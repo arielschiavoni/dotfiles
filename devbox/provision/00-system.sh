@@ -299,7 +299,7 @@ if systemctl list-unit-files docker.service >/dev/null 2>&1; then
 fi
 
 # ---------------------------------------------------------------------------
-# rex - personal terminal multiplexer server, reached over SSH or plain HTTP
+# rex - personal terminal multiplexer server, reached over SSH
 #
 # install.sh adds the signed pkgs.superlogical.com apt repo and installs rex
 # from the preview channel. A later run keeps the channel in rex.sources unless
@@ -315,14 +315,9 @@ fi
 # socket - available when nobody is logged in. The Rex client connects via
 # ssh://devbox-rex and finds the personal socket as the devbox user.
 #
-# The server also listens on plain HTTP at 127.0.0.1:7297, which Lima forwards
-# to the same port on the Mac. Rex for Mac reaches http:// hosts in-process,
-# while ssh:// hosts go through a helper app that a managed Mac may not be
-# allowed to run. Plain HTTP can't identify callers, hence
-# --allow-anonymous: anything on the Mac or in the guest that reaches the port
-# gets full access as devbox. The drop-in lives in /etc so package upgrades
-# keep it; a change takes effect on the next server start, as restarting here
-# would end every session.
+# Earlier versions added an anonymous plain-HTTP listener on 127.0.0.1:7297
+# through a drop-in; removing it closes that port from the next server start,
+# as restarting here would end every session.
 # ---------------------------------------------------------------------------
 # Checks the package, not the command: Ubuntu's Perl rex also installs
 # /usr/bin/rex.
@@ -351,15 +346,13 @@ if rex_installed; then
   systemctl --global enable rex.socket >/dev/null 2>&1 || log "WARN: rex.socket"
   loginctl enable-linger devbox >/dev/null 2>&1 || log "WARN: enable-linger devbox"
 
-  mkdir -p /etc/systemd/user/rex.service.d
-  cat > /etc/systemd/user/rex.service.d/http-listen.conf << 'EOF'
-[Service]
-ExecStart=
-ExecStart=/usr/bin/rex server run --log-format text --extra-listen http://127.0.0.1:7297 --allow-anonymous
-EOF
-  # A user manager that is already up has rex.service loaded, so it only sees
-  # the drop-in after a reload.
-  systemctl --user -M devbox@ daemon-reload >/dev/null 2>&1 || true
+  if [ -e /etc/systemd/user/rex.service.d/http-listen.conf ]; then
+    rm -f /etc/systemd/user/rex.service.d/http-listen.conf
+    rmdir /etc/systemd/user/rex.service.d 2>/dev/null || true
+    # A user manager that is already up has rex.service loaded, so it only
+    # drops the old ExecStart after a reload.
+    systemctl --user -M devbox@ daemon-reload >/dev/null 2>&1 || true
+  fi
 fi
 
 # ---------------------------------------------------------------------------
