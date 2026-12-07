@@ -48,7 +48,8 @@ publish_ports = []
 # wiki copy (~/.bork):
 # `bork update` runs outside, with gh's login; `bork mcp` only reads it.
 # It also holds ~/.bork/bin/bork, the bork build pi's MCP entry runs (fish
-# bork_use).
+# bork_use). And Rex's uploads dir (~/.local/state/rex/uploads): an image
+# pasted into the agent's pane arrives as a path to a file there.
 # A dir that does not exist is skipped.
 read_only = [
   "~/.local/share/mise",
@@ -65,6 +66,7 @@ read_only = [
   "~/.config/pnpm/config.yaml",
   "~/.config/npm",
   "~/.bork",
+  "~/.local/state/rex/uploads",
 ]
 
 # Visible read-write, in addition to the project. Default: none.
