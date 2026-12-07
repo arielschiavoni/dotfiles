@@ -10,11 +10,15 @@
 //! tunnel. Also installed on the Mac by `install/darwin/install.sh`, where it
 //! reaches the same daemon directly and behaves identically.
 //!
+//! In a Rex terminal (`$REX_BLOCK` set) with the tunnel down, hands the URL to
+//! `rex-open`, which opens it on the machine running the Rex client. Rex
+//! connects through the `devbox-rex` SSH host, which carries no tunnel.
+//!
 //! Exit codes (`tools/README.md`): 0 accepted, 1 refused or tunnel down,
 //! 2 bad arguments or I/O failure.
 
 use std::net::TcpStream;
-use std::process::ExitCode;
+use std::process::{Command, ExitCode};
 use std::time::Duration;
 
 use devbox_bridge::{HOST, PORT, Request, Response, normalize, tunnel_down};
@@ -74,9 +78,26 @@ fn main() -> ExitCode {
             eprintln!("xdg-open: unexpected answer from the Mac: {other:?}");
             ExitCode::from(2)
         }
+        Err(SendError::NotConnected(_)) if std::env::var_os("REX_BLOCK").is_some() => {
+            rex_open(&url)
+        }
         Err(e) => {
             eprintln!("xdg-open: {e}");
             ExitCode::from(e.exit_code())
+        }
+    }
+}
+
+fn rex_open(url: &str) -> ExitCode {
+    match Command::new("rex-open").arg(url).status() {
+        Ok(status) if status.success() => ExitCode::SUCCESS,
+        Ok(status) => {
+            eprintln!("xdg-open: rex-open failed ({status})");
+            ExitCode::from(2)
+        }
+        Err(e) => {
+            eprintln!("xdg-open: cannot run rex-open: {e}");
+            ExitCode::from(2)
         }
     }
 }

@@ -27,6 +27,11 @@ Both ends bind loopback only. The `RemoteForward` in the devbox
 `~/.ssh/config` block lives only for the duration of an `ssh devbox` session,
 so a `limactl shell devbox` session has no tunnel and the clients say so.
 
+Rex connects through the `devbox-rex` host, which has no `RemoteForward`.
+Inside a Rex terminal (`$REX_BLOCK` set) with the tunnel down, `xdg-open`
+runs `rex-open <url>`, which opens the URL on the machine running the Rex
+client. `xclip` has no such fallback.
+
 ## Wire format
 
 One request per connection, newline-framed. Only `OK-BYTES` has a body, and its
