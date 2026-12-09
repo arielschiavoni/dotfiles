@@ -29,9 +29,26 @@ fi
 
 # ---------------------------------------------------------------------------
 # stow - symlink devbox config packages into $HOME
+#
+# Broken links into a dotfiles config/ go first: they belong to packages
+# removed from the repo, and stow refuses to replace a link it does not own.
 # ---------------------------------------------------------------------------
+{
+  find "$HOME" -maxdepth 1 -type l
+  find "$HOME/.config" -maxdepth 3 -type l 2>/dev/null
+} | while IFS= read -r link; do
+  if [ ! -e "$link" ]; then
+    case "$(readlink "$link")" in
+      *dotfiles/config/*)
+        log "removing stale link $link"
+        rm "$link"
+        ;;
+    esac
+  fi
+done
+
 log "stowing config packages into $HOME"
-STOW_PACKAGES="agents btop claude cred-broker eza fish gh-dash git hunk lazygit leaf npm nvim opencode pi pi-safe rex sesh starship tmux yazi"
+STOW_PACKAGES="agents btop claude cred-broker eza fish gh-dash git hunk lazygit leaf npm nvim opencode pi pi-safe rex starship yazi"
 (cd "$DOTFILES_DIR/config" && stow --target="$HOME" --restow $STOW_PACKAGES)
 
 # ---------------------------------------------------------------------------
@@ -55,8 +72,8 @@ fi
 #
 # Deliberately NOT fatal: a single upstream package failure must not stop the
 # shell setup below from running. Without this guard `set -e` aborts the script
-# and the login shell is left as cloud-init's /bin/bash default, which breaks
-# `ssh devbox` entirely (the RemoteCommand tmux is not on bash's PATH).
+# and the login shell is left as cloud-init's /bin/bash default, without the
+# fish setup Rex sessions start in.
 # The failure is still surfaced by a non-zero exit at the end of this script.
 # ---------------------------------------------------------------------------
 log "running mise install (skips already-installed tools)"
@@ -98,42 +115,15 @@ fi
 eval "$(mise activate bash)"
 
 # ---------------------------------------------------------------------------
-# xdg-open and xclip - the guest halves of the host bridge.
-#
-# This image is headless and provides neither command:
-#
-#   xdg-open  what lazygit, `nvim gx` and `gh browse` shell out to for links
-#   xclip     what opencode and Claude Code shell out to for a pasted image
-#
-# Both talk to the devbox-bridge daemon on the Mac over the SSH reverse tunnel.
-# install/darwin/install.sh installs the Mac half; it cannot be done from here,
-# which runs inside the guest with no launchctl on the host.
-# See tools/crates/devbox-bridge/.
-#
-# --features guest: gates xclip so install/darwin/install.sh, which builds its
-# crates with default features, keeps a fake xclip out of ~/.cargo/bin on the Mac.
-#
-# CARGO_TARGET_DIR: `cargo install` otherwise builds in a throwaway temp dir and
-# discards the cache, meaning a full rebuild on every boot.
-#
-# --force: cargo tracks installs as "name version (source)" with no content
-# hash, so an edit under a static 0.1.0 is silently skipped.
-#
-# Not fatal, for the same reason as mise install above.
-# ---------------------------------------------------------------------------
-log "installing xdg-open and xclip (guest halves of the host bridge)"
-if CARGO_TARGET_DIR="$DOTFILES_DIR/tools/target" \
-  cargo install --path "$DOTFILES_DIR/tools/crates/devbox-bridge" \
-  --bin xdg-open --bin xclip --features guest --locked --force --quiet; then
-  log "xdg-open and xclip installed"
-else
-  log "WARN: devbox-bridge build failed - links and image paste will not work"
-fi
-
-# ---------------------------------------------------------------------------
 # git-credential-multiaccount - git's credential helper (config/git sets
 # `helper = multiaccount`); also what conf.d/35-github-token.fish shells out
 # to for GITHUB_TOKEN. Deferred rather than fatal, like mise install.
+#
+# For all the cargo installs below - CARGO_TARGET_DIR: `cargo install`
+# otherwise builds in a throwaway temp dir and discards the cache, meaning a
+# full rebuild on every boot. --force: cargo tracks installs as "name version
+# (source)" with no content hash, so an edit under a static 0.1.0 is silently
+# skipped.
 # ---------------------------------------------------------------------------
 CARGO_FAILED=0
 log "installing git-credential-multiaccount"
@@ -183,7 +173,7 @@ fi
 
 # ---------------------------------------------------------------------------
 # pi-safe - runs pi inside bubblewrap + pasta (both installed by
-# 00-system.sh); tmux `prefix o s`. Linux-only, so only the VM installs it.
+# 00-system.sh); Rex `prefix o s`. Linux-only, so only the VM installs it.
 # Config: config/pi-safe. Deferred rather than fatal, like the installs above.
 # ---------------------------------------------------------------------------
 log "installing pi-safe"
@@ -194,33 +184,6 @@ if CARGO_TARGET_DIR="$DOTFILES_DIR/tools/target" \
 else
   CARGO_FAILED=1
   log "WARN: pi-safe build failed - the sandboxed pi (prefix o s) will not work"
-fi
-
-# ---------------------------------------------------------------------------
-# tpm - install the tmux plugin manager and the plugins tmux.conf declares.
-#
-# Must live at the XDG path: that is what tmux.conf sources, and tmux otherwise
-# fails with "returned 127". Not fatal, for the same reason as mise install.
-# ---------------------------------------------------------------------------
-TPM_DIR="$HOME/.config/tmux/plugins/tpm"
-
-if [ ! -d "$TPM_DIR/.git" ]; then
-  log "cloning tpm to $TPM_DIR"
-  git clone --depth 1 https://github.com/tmux-plugins/tpm "$TPM_DIR" || log "WARN: tpm clone failed"
-else
-  log "tpm already cloned"
-fi
-
-# install_plugins reads TMUX_PLUGIN_MANAGER_PATH from the server, and only tpm
-# sets it while sourcing tmux.conf - so a server started before tpm existed needs
-# a reload first, otherwise the install aborts.
-if tmux list-sessions >/dev/null 2>&1; then
-  tmux source-file "$HOME/.config/tmux/tmux.conf" || log "WARN: tmux.conf reload failed"
-fi
-
-if [ -x "$TPM_DIR/bin/install_plugins" ]; then
-  log "installing tmux plugins (skips already-installed)"
-  "$TPM_DIR/bin/install_plugins" || log "WARN: some tmux plugins failed - retry with prefix + I"
 fi
 
 # ---------------------------------------------------------------------------

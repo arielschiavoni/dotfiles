@@ -3,12 +3,12 @@ function skill_link -d 'Link or unlink audi-agentic-capabilities skills in a pro
     #        skill_link list|toggle|clean <project-dir> [<skill-dir>]  (internal)
     #
     # Links <project>/.agents/skills/<name> -> <worktree>/capabilities/<name>
-    # for every worktree of the capabilities repo except main (tmux: prefix o l). pi reads
+    # for every worktree of the capabilities repo except main (Rex: prefix o l). pi reads
     # project .agents/skills/ from the cwd up to the git root, so the link is
     # live: edit the skill in the worktree, /reload pi. Only links into the
     # capabilities repo are ever touched.
     #
-    # Runs in a `tmux popup -EE`, so a cancel returns 0 (popup closes) and only
+    # Runs in a Rex popup with hold, so a cancel returns 0 (popup closes) and only
     # real errors return 1 (popup stays open with the message).
     set -l repo ~/repos/ASG-SONG/315783_STO_0100-audi-agentic-capabilities
     set -l action list

@@ -1,7 +1,7 @@
 function bork_use -d 'Select the bork CLI build pi runs: a BORK worktree or stable bork'
     # Usage: bork_use [stable|<dir>]
     #   no argument: fzf over the current dir's worktree, stable and every
-    #   built BORK worktree under ~/repos (tmux: prefix o b)
+    #   built BORK worktree under ~/repos (Rex: prefix o b)
     #
     # pi's mcp.json runs ~/.bork/bin/bork, a symlink to either the stable bork
     # (mise's npm:@asg-song/bork-cli) or a worktree's packages/cli/dist/cli.js,
@@ -10,7 +10,7 @@ function bork_use -d 'Select the bork CLI build pi runs: a BORK worktree or stab
     # Build the worktree first (pnpm --filter @asg-song/bork-cli build), then
     # restart pi or /reload.
     #
-    # Runs in a `tmux popup -EE`, so a cancel returns 0 (popup closes) and only
+    # Runs in a Rex popup with hold, so a cancel returns 0 (popup closes) and only
     # real errors return 1 (popup stays open with the message).
     set -l link ~/.bork/bin/bork
     # mise's `latest` symlink, so upgrades need no relink; the pnpm shim
@@ -78,7 +78,5 @@ function bork_use -d 'Select the bork CLI build pi runs: a BORK worktree or stab
     end
     mkdir -p (path dirname $link); and ln -sfn "$target" $link; or return 1
     echo "bork -> $target"
-    # the popup closes on success; tmux shows the result in the status line
-    set -q TMUX; and tmux display-message "bork -> $target"
     return 0
 end

@@ -26,6 +26,17 @@ local files_picker_config = {
   },
 }
 
+-- Rex draws the kitty graphics protocol with libghostty, Ghostty's terminal
+-- engine, but answers the terminal query as Rex, which snacks does not know:
+-- SNACKS_GHOSTTY makes snacks treat it as Ghostty (supported, unicode
+-- placeholders). SNACKS_SSH sends the image data through the terminal rather
+-- than a path for the terminal to read: the devbox's Rex server holds the
+-- terminal and the Mac app draws it.
+if vim.env.TERM_PROGRAM == "rex" then
+  vim.env.SNACKS_GHOSTTY = "true"
+  vim.env.SNACKS_SSH = "true"
+end
+
 return {
   "folke/snacks.nvim",
   priority = 1000,
@@ -41,6 +52,8 @@ return {
       hidden = true, -- Show hidden files
       ignored = true, -- Show ignored files (e.g., gitignored)
     },
+    -- image files, and images in markdown and other documents
+    image = { enabled = true },
     indent = { enabled = true },
     input = { enabled = true },
     notifier = {

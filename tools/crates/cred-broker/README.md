@@ -97,8 +97,9 @@ sandbox aws ──▶ credential_process (pi-safe __aws-credentials)
   `~/.aws/config`), each with the broker as its `credential_process`. The
   AWS CLI asks again whenever its credentials are about to expire, so a
   session outlives the 1h.
-- The login opens the approval page in the Mac's browser (devbox-bridge's
-  `xdg-open`). The sandbox's request waits for it, up to 5 minutes.
+- The login opens the approval page in the Mac's browser (`$BROWSER`:
+  `rex-open`, which picks the focused Rex app). The sandbox's request waits for
+  it, up to 5 minutes.
 - One fetch at a time: parallel requests wait and find the cache filled, so
   one login serves them all. After a login that was not approved, the next
   one starts 5 minutes later (the error says when); `aws_login` outside the

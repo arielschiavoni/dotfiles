@@ -1,9 +1,7 @@
-function _gh_pr_review_window -d "Prepare the PR worktree, then hand the tmux window over to nvim"
-    # Runs as the initial pane command of the session created by `gh_pr_review`.
-    # All inputs arrive as session environment variables (see `tmux -e` there),
+function _gh_pr_review_window -d "Prepare the PR worktree, then hand the Rex tab over to nvim"
+    # Runs as the first tab's command of the session gh_pr_review creates. The
+    # inputs arrive as environment variables set with `env` in that command,
     # so there is no shell quoting to get wrong.
-
-    set -l session (tmux display-message -p '#S')
 
     function _fail -a message
         echo "" >&2
@@ -12,9 +10,8 @@ function _gh_pr_review_window -d "Prepare the PR worktree, then hand the tmux wi
         echo "  $GH_PR_REPO#$GH_PR_NUMBER  ($GH_PR_BRANCH)" >&2
         echo "  ─────────────────────────────────────────────────" >&2
         echo "" >&2
-        # Make the failure impossible to miss from any other window.
-        tmux rename-window -t "$TMUX_PANE" "SETUP FAILED"
-        tmux display-message -d 4000 "gh_pr_review: $GH_PR_REPO#$GH_PR_NUMBER setup failed"
+        # The tab name shows the failure from the sidebar
+        rex window rename "SETUP FAILED" >/dev/null 2>&1
         # Leave a usable shell with the error still on screen.
         cd "$GH_PR_REPO_PATH"
         exec fish
@@ -35,13 +32,12 @@ function _gh_pr_review_window -d "Prepare the PR worktree, then hand the tmux wi
 
     cd "$GH_PR_WORKTREE"; or _fail "worktree directory missing after creation."
 
-    # The worktree exists now, so spawning the second window here cannot race
-    # against its creation.
+    # The worktree exists now, so the second tab cannot race its creation.
+    # rex commands without -s act on this terminal's session (REX_BLOCK).
     if test "$GH_PR_MODE" = review
-        tmux new-window -d -t "$session" -n tuicr -c "$GH_PR_WORKTREE" \
-            "tuicr pr '$GH_PR_REPO#$GH_PR_NUMBER'; fish"
-        tmux set-option -w -t "$session:tuicr" remain-on-exit failed
-        tmux select-window -t "$session:tuicr"
+        rex window new tuicr -c "$GH_PR_WORKTREE" --focus=false -- \
+            fish -c "tuicr pr $(string escape -- "$GH_PR_REPO#$GH_PR_NUMBER"); exec fish" >/dev/null
+        and rex window focus tuicr
     end
 
     switch "$GH_PR_MODE"

@@ -73,10 +73,10 @@ Two ordering constraints are load-bearing: Homebrew must be on `PATH` before
 because in the devbox starship/zoxide/atuin are mise-managed and are not on
 `PATH` until then.
 
-`20-path.fish` owns **every** `PATH` entry. Previously each snippet called
-`fish_add_path --prepend` independently, which made precedence the reverse of
-conf.d's alphabetical filename order — so renaming a file silently reordered
-`PATH`. It also uses `--path` rather than the default `$fish_user_paths`, since
+`20-path.fish` owns **every** `PATH` entry. Separate
+`fish_add_path --prepend` calls in each snippet would make precedence the
+reverse of conf.d's alphabetical filename order — so renaming a file would
+silently reorder `PATH`. It also uses `--path` rather than the default `$fish_user_paths`, since
 fish splices that list ahead of `$PATH` regardless of what any config declares.
 
 ### Interactive guard
@@ -86,7 +86,7 @@ stops that file only — it does not terminate the shell. (Inside a _function_,
 `exit` **would** terminate the shell.)
 
 This matters because fish sources its config for **every** shell, including
-`fish -c`. tmux popups run `fish -c <function>`, and they need no
+`fish -c`. Rex popups run `fish -c <function>`, and they need no
 prompt, history daemon or directory-jump hook. Skipping those removes ~28ms per
 invocation.
 
@@ -112,10 +112,10 @@ Security extensions hook every `exec`:
 Absolute startup times drift with machine load, so the stable measure is the
 cost _this config adds_ over `fish --no-config`:
 
-| Scenario                    | Added by this config                               |
-| --------------------------- | -------------------------------------------------- |
-| `fish -c` from a tmux popup | **~28ms** (was ~65ms before the interactive guard) |
-| Interactive startup         | ~56ms                                              |
+| Scenario                   | Added by this config |
+| -------------------------- | -------------------- |
+| `fish -c` from a Rex popup | **~28ms**            |
+| Interactive startup        | ~56ms                |
 
 Benchmark with `date`-based timing inside fish and it will over-report by
 7–11ms per sample, because spawning `date` costs about that much here. Compare

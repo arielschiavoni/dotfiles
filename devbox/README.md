@@ -95,19 +95,17 @@ boot while mise downloads tool binaries.
 ./scripts/ssh-config.sh   # paste output into ~/.ssh/config
 ```
 
-The SSH port is fixed at `60022` in `lima.yaml`, so these blocks survive
-destroy + create cycles. `ssh devbox` attaches to tmux and opens the bridge
-tunnel. `devbox-rex` uses the same Lima SSH key and port for non-interactive
-Rex commands. If you have the old Unix-socket forward, replace your existing
-`Host devbox` block with the generated blocks.
+The SSH port is fixed at `60022` in `lima.yaml`, so the block survives
+destroy + create cycles. Rex connects with it, and so do `ssh devbox` (a fish
+shell) and scripts (`ssh devbox <cmd>`).
 
 ### Rex over SSH
 
 Provisioning installs Rex and enables its personal user socket with linger,
 so sessions can stay alive after you disconnect. On the Mac, verify SSH can
-find the guest binary with `ssh devbox-rex rex version`. In Rex for Mac, choose
-**Add Remote Host…** and enter `ssh://devbox-rex`. From the Rex CLI, use
-`rex -S ssh://devbox-rex ls`.
+find the guest binary with `ssh devbox rex version`. In Rex for Mac, choose
+**Add Remote Host…** and enter `ssh://devbox`. From the Rex CLI, use
+`rex -S ssh://devbox ls`.
 
 The server reads its config, `~/.config/rex/init.lua`, on its own machine,
 stowed from [`config/rex`](../config/rex/README.md). Rex for Mac takes
@@ -226,9 +224,7 @@ exists.
 
 ### Daily
 
-```bash
-ssh devbox
-```
+Open a session on the devbox host in Rex for Mac (`` alt+` `` switches hosts).
 
 ### Upgrade
 
@@ -259,52 +255,14 @@ also the one path that skips `apt-get upgrade` by default, to keep
 
 ### Reaching the Mac: links and clipboard
 
-The guest is headless and provides neither of the two commands terminal tools
-reach for, so pressing `o` on a pull request in lazygit fails with
-`fish: Unknown command: xdg-open` and `Ctrl+V` in opencode pastes nothing.
-
-[`tools/crates/devbox-bridge`](../tools/crates/devbox-bridge/) supplies both
-names in the guest, each forwarding to one small daemon on the Mac:
-
-| In the guest | Talks to the Mac's | Fixes                                                              |
-| ------------ | ------------------ | ------------------------------------------------------------------ |
-| `xdg-open`   | `open`             | lazygit `o`, `nvim gx`, `gh browse`, anything honouring `$BROWSER` |
-| `xclip`      | `pngpaste`         | `Ctrl+V` image paste in opencode and Claude Code                   |
-
-Supplying the command names is the whole trick — no lazygit or agent
-configuration anywhere.
-
-Both ends bind loopback only; the guest reaches the Mac through a
-`RemoteForward` in the `~/.ssh/config` block below, which exists only for the
-lifetime of an `ssh devbox` session. A `limactl shell devbox` session has no
-tunnel by design.
-
-The Mac half is installed and loaded by `install/darwin/install.sh`, so it
-exists before any VM does; `./scripts/create.sh` only checks it. The other half
-is the SSH config block. To check it:
-
-```bash
-devbox-bridge --status           # on the Mac: loaded? listening? pngpaste found?
-ssh devbox                       # then, inside the VM:
-xdg-open https://example.com     # should open on the Mac
-xclip -selection clipboard -t TARGETS -o   # prints image/png if you copied one
-```
-
-That last command is also the cheapest health check: exit `1` with no output
-means the tunnel works and you simply have no image copied, while exit `2`
-means the bridge is broken.
-
-If something fails, both clients name every possible cause — though the agents
-discard `xclip`'s stderr, so run it by hand to see why. After editing the crate,
-reload the Mac side with `install/darwin/install.sh` (or just
-`cargo install --path tools/crates/devbox-bridge --locked --force && devbox-bridge --install`)
-and rebuild the guest side with
-`./scripts/upgrade.sh` in the VM.
-
-Two things to know. URLs must be pure ASCII: a raw umlaut or space is rejected
-with a message telling you to percent-encode it. And anything running in the VM
-can read your Mac clipboard while the SSH session is up — fine for a local
-single-user VM, but it is a real capability. The crate's README covers both.
+Rex carries both. Links open in the Mac's browser through `rex-open`, the
+`$BROWSER` fish sets on Linux (`config/fish/.config/fish/conf.d/10-env.fish`):
+lazygit `o`, `nvim gx`, `gh browse`, `claude auth login` and cred-broker's AWS
+SSO logins. Outside a Rex terminal `rex-open` uses the focused Rex app.
+`cmd+v` pastes an image from the Mac clipboard into pi, Claude Code or
+opencode, and OSC 52 copies (lazygit, `find_password`) reach the Mac
+clipboard. A localhost link is forwarded first, so a sign-in page on a local
+port still reaches the VM.
 
 ### Transfer files
 

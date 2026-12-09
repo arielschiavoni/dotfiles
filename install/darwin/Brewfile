@@ -83,8 +83,6 @@ brew "openvpn"
 brew "p7zip"
 # Package compiler and linker metadata toolkit
 brew "pkgconf"
-# Paste PNG into files
-brew "pngpaste"
 # Fast, disk space efficient package manager
 brew "pnpm"
 # PDF rendering library (based on the xpdf-3.0 code base)
@@ -93,8 +91,6 @@ brew "poppler"
 brew "python@3.14"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
-# Smart session manager for the terminal
-brew "sesh"
 # Static analysis and lint tool, for (ba)sh scripts
 brew "shellcheck"
 # Cross-shell prompt for astronauts
@@ -103,8 +99,6 @@ brew "starship"
 brew "stow"
 # Opinionated Lua code formatter
 brew "stylua"
-# Terminal multiplexer
-brew "tmux"
 # Parser generator tool
 brew "tree-sitter-cli"
 # Command-line unarchiving tools supporting multiple formats

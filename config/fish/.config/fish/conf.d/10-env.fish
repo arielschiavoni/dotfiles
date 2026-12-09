@@ -8,22 +8,20 @@ set -gx LANG en_US.UTF-8
 set -gx XDG_CONFIG_HOME $HOME/.config
 
 # ── Terminal ─────────────────────────────────────────────────────────────
-# ssh to the devbox sets TERM but drops COLORTERM (devbox/scripts/ssh-config.sh),
-# so fzf there falls back to 256-colour and TokyoNight's bg+ renders wrong.
-# fzf keys its 24-bit decision off this variable. No-op on macOS, where Ghostty
-# already sets it. Pairs with `RGB` in terminal-features (tmux.conf), which stops
-# tmux downsampling what fzf and neovim emit.
+# ssh to the devbox sets TERM but drops COLORTERM, so fzf there falls back to
+# 256-colour and TokyoNight's bg+ renders wrong. fzf keys its 24-bit decision
+# off this variable. No-op where the terminal already sets it.
 set -gx COLORTERM truecolor
 
 # ── Browser ──────────────────────────────────────────────────────────────
-# The devbox is headless, so DISPLAY and WAYLAND_DISPLAY are unset. Some tools
-# read that as "no browser here" and give up WITHOUT trying xdg-open - Claude
-# Code checks `!$BROWSER && !$DISPLAY && !$WAYLAND_DISPLAY`, which is why
-# `claude auth login` printed its URL instead of opening it. Setting BROWSER
-# defeats that check. See tools/crates/devbox-open-url/.
+# The devbox is headless: rex-open opens a URL on the Mac running the Rex app.
+# Rex terminals set BROWSER to it only when it is unset; set here, it also
+# reaches processes started outside a Rex terminal, such as cred-broker's
+# `aws sso login` (rex-open then picks the focused app). Ubuntu's xdg-open
+# follows BROWSER too, so lazygit, `nvim gx` and `gh browse` end up there.
 #
-# A bare command name, not "xdg-open %s": Claude spawns $BROWSER with the URL
-# as argv[1] and does not implement the %s convention.
+# A bare command name, not "rex-open %s": Claude Code spawns $BROWSER with the
+# URL as argv[1] and does not implement the %s convention.
 #
 # Linux-only via `test -d /proc` rather than `uname`, which costs no fork.
 #
@@ -31,7 +29,7 @@ set -gx COLORTERM truecolor
 # blocks the user namespace it needs, and inside pi-safe bubblewrap already
 # is the sandbox. pi-safe passes this through (config/pi-safe).
 if test -d /proc
-    set -gx BROWSER xdg-open
+    set -gx BROWSER rex-open
     set -gx AGENT_BROWSER_ARGS --no-sandbox
 end
 

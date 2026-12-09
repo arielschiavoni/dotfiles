@@ -158,4 +158,3 @@ DEVBOX_UPGRADE=1 bash "$DOTFILES_DIR/devbox/provision/20-user.sh"
 echo
 log "devbox upgraded."
 echo "    Open a new shell to pick up PATH, fish and tool changes."
-echo "    In a running tmux session:  prefix + I  reloads plugins."

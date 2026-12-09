@@ -5,9 +5,7 @@
 set -euo pipefail
 
 DEVBOX_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPO_DIR="$(cd "$DEVBOX_DIR/.." && pwd)"
 INSTANCE="devbox"
-BRIDGE_PORT=17325
 
 command -v limactl >/dev/null 2>&1 || {
   echo "limactl not found. Install with: brew install lima" >&2
@@ -16,47 +14,6 @@ command -v limactl >/dev/null 2>&1 || {
 
 # Ensure the host-side share directory exists before Lima tries to mount it
 mkdir -p "$HOME/share"
-
-# ---------------------------------------------------------------------------
-# Host-side bridge daemon (URLs + clipboard)
-#
-# install/darwin/install.sh builds and loads it, as part of the Mac itself.
-# Checked here, above the "instance already exists" early exit, so every run
-# reports a broken host side.
-#
-# Non-fatal: the VM works without it, minus links and image paste.
-# ---------------------------------------------------------------------------
-echo "==> Host-side bridge daemon (tools/crates/devbox-bridge)"
-bridge_ok=0
-if "$HOME/.cargo/bin/devbox-bridge" --status >/dev/null 2>&1; then
-  bridge_ok=1
-else
-  echo "    WARN: the bridge daemon is missing or not running." >&2
-  echo "          Links and image paste from the VM will not work." >&2
-  echo "          Details: devbox-bridge --status" >&2
-  echo "          Fix:     $REPO_DIR/install/darwin/install.sh" >&2
-fi
-
-# Forgetting the tunnel produces a bare "connection refused" inside lazygit.
-# Warn rather than edit ~/.ssh/config: it holds unrelated work configs, and
-# ssh-config.sh already chose to emit text for review rather than edit.
-if ! grep -qs "RemoteForward 127.0.0.1:${BRIDGE_PORT}" "$HOME/.ssh/config"; then
-  # Flat, not a drawn box: the absolute path below breaks out of any box that
-  # fits in 80 columns.
-  echo
-  echo "    !! ACTION REQUIRED ------------------------------------------------"
-  echo "    Your ~/.ssh/config devbox block is missing the reverse tunnel, so"
-  echo "    links and image paste from inside the VM will fail. Add this to it:"
-  echo
-  echo "        RemoteForward 127.0.0.1:${BRIDGE_PORT} 127.0.0.1:${BRIDGE_PORT}"
-  echo
-  echo "    or regenerate the whole block with:"
-  echo "        $DEVBOX_DIR/scripts/ssh-config.sh"
-  echo "    ------------------------------------------------------------------"
-  echo
-elif [ "$bridge_ok" -eq 1 ]; then
-  echo "    ok: daemon loaded and ~/.ssh/config has the reverse tunnel"
-fi
 
 # ---------------------------------------------------------------------------
 # VM instance
@@ -88,6 +45,5 @@ limactl start --name="$INSTANCE" --progress --tty=false \
 echo
 echo "==> devbox ready."
 echo "    Update ~/.ssh/config:  $DEVBOX_DIR/scripts/ssh-config.sh"
-echo "    SSH into VM:           ssh devbox"
+echo "    Rex:                   Add Remote Host… ssh://devbox"
 echo "    Share files:           ~/share/ on the host is mounted at ~/share/ in the VM"
-echo "    Bridge to the Mac: devbox-bridge --status  (then, in the VM: xdg-open https://example.com)"

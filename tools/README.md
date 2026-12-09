@@ -23,16 +23,9 @@ tools/
 └── crates/
     ├── aws-session/        AWS SSO logins: pick a profile, log in, credentials (also a library)
     ├── cred-broker/        proxy that puts real credentials into pi-safe's requests
-    ├── devbox-bridge/      open URLs and read the Mac clipboard from the devbox VM
     ├── git-credential-multiaccount/  git credential helper, per-org GitHub tokens from gopass
     └── pi-safe/            run pi in a bubblewrap + pasta sandbox (VM only)
 ```
-
-`devbox-bridge` is the one crate here that is built for **two** platforms: its
-daemon runs on the macOS host and its `xdg-open` and `xclip` clients run inside
-the Linux guest, so each is installed separately with `--bin`. `xclip` also
-needs `--features guest`, which is what keeps the blanket `cargo install` loop
-below from putting a fake `xclip` on the Mac. See its README.
 
 `pi-safe` is Linux-only and is installed by `devbox/provision/20-user.sh`; the
 Mac crate list in `install/darwin/install.sh` leaves it out, as it does

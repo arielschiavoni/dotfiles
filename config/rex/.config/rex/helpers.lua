@@ -1,7 +1,6 @@
--- Shared helpers for actions.lua: the Rex counterparts of the tmux building
--- blocks tmux.conf leans on (#{pane_current_path}, display-popup,
--- split-window -c, send-keys). Everything here runs inside an action's `run`,
--- never at load time, except the fish lookup below.
+-- Shared helpers for actions.lua: the pane's directory, popups, splits and
+-- tabs there, and typing into a pane. Everything here runs inside an action's
+-- `run`, never at load time, except the fish lookup below.
 --
 -- Rex for Mac runs every action on the Mac, from the Mac server's config,
 -- also for a session on the devbox. Then ctx.server is set: rex.session and
@@ -133,8 +132,7 @@ function M.cwd_of_tree_cmd(pid)
 end
 
 -- The focused block's machine, read from its terminal:
---   cwd   tmux's #{pane_current_path}: the working directory of the
---         foreground process (nvim, a shell, ...), else the last directory
+--   cwd   the working directory of the foreground process (nvim, a shell, ...), else the last directory
 --         the shell reported with OSC 7 (file://host/path)
 --   fish  the fish for commands there: the pane's shell when it is fish,
 --         else M.FISH for a session on this machine
@@ -203,14 +201,14 @@ local function client_env(ctx)
   return ""
 end
 
--- tmux display-popup. A floating layer, centred, holding one terminal that
--- closes when its command exits.
+-- A popup: a floating layer, centred, holding one terminal that closes when
+-- its command exits.
 --   cmd    fish command line
---   w, h   size as fractions of the window (tmux -w55% -h30% = 0.55, 0.30)
---   cwd    directory, or true for the focused block's (tmux -d '#{pane_current_path}')
---   hold   keep the popup open when cmd fails, so the error stays readable
---          (tmux -EE). Without it Rex still keeps a failure under 250ms open.
---   label  pane label, shown in the pane header (tmux -T)
+--   w, h   size as fractions of the window (0.55, 0.30 = 55% x 30%)
+--   cwd    directory, or true for the focused block's
+--   hold   keep the popup open when cmd fails, so the error stays readable.
+--          Without it Rex still keeps a failure under 250ms open.
+--   label  pane label, shown in the pane header
 --   title  terminal title, the tab's name; defaults to cmd's program name
 function M.popup(ctx, opts)
   local w, h = opts.w or 0.55, opts.h or 0.3
@@ -240,9 +238,9 @@ function M.popup(ctx, opts)
   return r
 end
 
--- tmux split-window -c '#{pane_current_path}' [cmd]. direction is "right"
--- (side by side, tmux -h) or "down" (stacked, tmux -v). Without cmd the new
--- block runs an interactive login shell.
+-- A split in the focused block's directory, running cmd. direction is "right"
+-- (side by side) or "down" (stacked). Without cmd the new block runs an
+-- interactive login shell.
 function M.split(ctx, direction, cmd)
   local info = M.block_info(ctx)
   local options = cmd and M.fish_options(cmd, info.cwd, info.fish) or { cwd = info.cwd }
@@ -259,7 +257,8 @@ function M.split(ctx, direction, cmd)
   return r
 end
 
--- tmux new-window [-n label] -c '#{pane_current_path}' [cmd]. The app keeps
+-- A new tab, optionally labelled, in the focused block's directory, running
+-- cmd. The app keeps
 -- showing its selected tab, so it is asked to go to the new one. It learns of
 -- the tab from a server event, and a go-to-tab that arrives first fails as
 -- "not available", so the action waits a moment before returning.
@@ -284,7 +283,7 @@ function M.new_window(ctx, label, cmd)
   return r
 end
 
--- tmux send-keys TEXT Enter, into the focused block.
+-- Types TEXT and Enter into the focused block.
 function M.send_line(ctx, text)
   rex.block.call(M.TERMINAL, "write", { block_id = ctx.block_id, data = text .. "\r" })
 end
@@ -338,7 +337,7 @@ local function remote_app(ctx, server)
   return first
 end
 
--- Show a session in the app that ran the action (tmux switch-client).
+-- Show a session in the app that ran the action.
 -- server is the host that holds the session, nil for this one. The app looks
 -- up a queued session.select on this server only, so a session on another
 -- host goes through that host's connection to the app (client.perform),

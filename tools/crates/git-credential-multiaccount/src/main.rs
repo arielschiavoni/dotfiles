@@ -35,9 +35,9 @@
 //! Every request is logged (org requested, cache hit/miss, which secret
 //! answered, errors) to `$XDG_STATE_HOME/git-credential-multiaccount.log`
 //! (default `~/.local/state/...`) — never the token itself. This is a plain
-//! file the binary appends to directly, not a daemon log: unlike
-//! `devbox-bridge`, there is no supervisor to redirect stderr for a one-shot
-//! process invoked by git or fish on every request.
+//! file the binary appends to directly, not a daemon log: there is no
+//! supervisor to redirect stderr for a one-shot process invoked by git or fish
+//! on every request.
 
 use std::env;
 use std::fs::{self, OpenOptions};

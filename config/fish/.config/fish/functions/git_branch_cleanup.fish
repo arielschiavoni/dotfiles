@@ -19,7 +19,7 @@ function git_branch_cleanup -d "Delete local branches whose upstream is gone"
         or echo "Warning: could not delete branch '$branch'." >&2
     end
 
-    # Best-effort housekeeping: never propagate failure to callers. Chaining this
-    # with `&&` used to abort PR setup whenever there was nothing to delete.
+    # Best-effort housekeeping: never propagate failure to callers, so a `&&`
+    # chain (PR setup) goes on when there is nothing to delete.
     return 0
 end

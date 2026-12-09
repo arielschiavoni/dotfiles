@@ -1,16 +1,14 @@
-function _clone_session -a repo_full_name -d 'Create (or reuse) a tmux session that clones org/repo as a bare repo with worktrees'
-    # In Rex, the Rex twin does the same with a Rex session
-    if _rex_active
-        _rex_clone_session $repo_full_name
-        return
-    end
-
+function _clone_session -a repo_full_name -d 'Create (or reuse) a Rex session that clones org/repo as a bare repo with worktrees'
     set -l url "https://github.com/$repo_full_name"
     echo $url
 
-    # a detached session avoids tmux nesting; fish keeps the window alive after the clone
-    if not tmux has-session -t "=$repo_full_name" 2>/dev/null
-        tmux new-session -d -s "$repo_full_name" -c "$HOME/repos" -n fish "git_clone_bare $url && fish"
+    set -l sid (_rex_session_id $repo_full_name)
+    if test -z "$sid"
+        # A tab named fish that clones, then stays as a shell in the
+        # default branch's worktree (git_clone_bare cds there)
+        set sid (rex new $repo_full_name -c $HOME/repos --window fish --json -- \
+            fish -c "git_clone_bare $(string escape -- $url); and exec fish" | jq -r .session_id)
+        or return 1
     end
-    tmux switch-client -t "=$repo_full_name"
+    _rex_switch $sid
 end

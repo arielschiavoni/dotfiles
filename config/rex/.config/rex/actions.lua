@@ -1,5 +1,4 @@
--- Custom actions: the tmux commands that Rex has no single built-in action
--- for. keys.lua binds them; each also shows up in the command palette
+-- Custom actions: what Rex has no single built-in action for. keys.lua binds them; each also shows up in the command palette
 -- (category "Custom") and runs from the CLI with `rex do NAME key=value`.
 
 local h = require("helpers")
@@ -8,7 +7,7 @@ local CATEGORY = "Custom"
 
 -- Popups ---------------------------------------------------------------------
 
--- tmux display-popup. The bindings pass fixed arguments; nvim calls it from
+-- A floating popup. The bindings pass fixed arguments; nvim calls it from
 -- the CLI for the leaf preview (lua/ariel/markdown.lua):
 --   rex do popup cmd='leaf README.md' cwd=/path w=1 h=1
 rex.action({
@@ -40,7 +39,7 @@ rex.action({
 })
 
 -- prefix o f / prefix o r: agent_mention needs the target block, the one that
--- was focused when the key was pressed (tmux passed #{pane_id}).
+-- was focused when the key was pressed.
 rex.action({
   name = "agent_mention",
   title = "Agent: Mention Files",
@@ -70,7 +69,7 @@ rex.action({
   end,
 })
 
--- prefix T: tuicr beside the pane, zoomed (split-window ... \; resize-pane -Z).
+-- prefix T: tuicr beside the pane, zoomed.
 rex.action({
   name = "split_zoomed",
   title = "Split and Zoom",
@@ -92,7 +91,7 @@ rex.action({
   end,
 })
 
--- tmux send-keys 'TEXT' Enter. For functions that set variables in the
+-- Types TEXT and Enter into the pane. For functions that set variables in the
 -- calling shell (aws_login, github_token_pick): a popup runs its own shell.
 rex.action({
   name = "send_line",
@@ -104,7 +103,7 @@ rex.action({
   end,
 })
 
--- prefix @ (clear-history).
+-- prefix @: clear the scrollback.
 rex.action({
   name = "clear_history",
   title = "Clear Scrollback",
@@ -114,9 +113,9 @@ rex.action({
   end,
 })
 
--- prefix H/J/K/L. tmux's `bind -r` repeats for 500ms; Rex has no repeat
--- time, so the first press resizes and enters the exclusive `resize` mode,
--- where H/J/K/L keep resizing until Escape or Enter (keys.lua).
+-- prefix H/J/K/L. Rex has no repeat time for a key sequence, so the first
+-- press resizes and enters the exclusive `resize` mode, where H/J/K/L keep
+-- resizing until Escape or Enter (keys.lua).
 rex.action({
   name = "resize_repeat",
   title = "Resize Pane (repeatable)",
@@ -130,7 +129,7 @@ rex.action({
 
 -- Sessions -------------------------------------------------------------------
 
--- prefix 0-5: jump to a session by label (switch-client -t NAME).
+-- prefix 0-5: jump to a session by label.
 rex.action({
   name = "goto_session",
   title = "Go to Session by Name",
@@ -163,7 +162,7 @@ rex.action({
 })
 
 -- prefix a: pick a zoxide directory and open the session named after its last
--- two directories (audi-genius/main, as sesh names worktrees), creating the
+-- two directories (audi-genius/main, as fworktree names worktrees), creating the
 -- session in that directory when there is none. The directories come from the
 -- machine of the current session. The picker has a fixed width, so the
 -- session name is the title and the full path the subtitle.
@@ -226,8 +225,8 @@ rex.action({
   end,
 })
 
--- prefix C-x: confirm-before kill-session. undoable: the app can bring the
--- session back for about a minute (session.undo_close).
+-- prefix C-x: kill the session after a confirmation. undoable: the app can
+-- bring the session back for about a minute (session.undo_close).
 rex.action({
   name = "kill_session_confirm",
   title = "Kill Session…",
@@ -235,7 +234,7 @@ rex.action({
   run = function(ctx)
     local view = rex.session.view({}) or {}
     local answer = rex.ui.pick({
-      title = "kill-session " .. (view.label or "") .. "?",
+      title = "Kill session " .. (view.label or "") .. "?",
       items = { { id = "no", title = "No" }, { id = "yes", title = "Yes, kill it" } },
     })
     if answer == "yes" then

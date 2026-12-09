@@ -404,21 +404,17 @@ os:
   # "{{filename}}", but doesn't support "{{line}}".
   open: ""
   # Command for opening a link. Should contain "{{link}}".
-  # In a Rex pane `rex open` hands the link to the Mac running the Rex app.
-  # Otherwise: `open` on the Mac, else xdg-open (devbox-bridge over ssh).
-  # sh -c: lazygit runs this with $SHELL, which is fish.
+  # `open` on the Mac; on the devbox `rex open` hands the link to the Mac
+  # running the Rex app. sh -c: lazygit runs this with $SHELL, which is fish.
   openLink: >-
-    sh -c 'if [ -n "$REX_BLOCK" ] && command -v rex >/dev/null; then rex open "$1";
-    elif [ "$(uname)" = Darwin ]; then open "$1";
-    else xdg-open "$1"; fi >/dev/null' _ {{link}}
+    sh -c 'if [ "$(uname)" = Darwin ]; then open "$1";
+    else rex open "$1"; fi >/dev/null' _ {{link}}
   # CopyToClipboardCmd is the command for copying to clipboard.
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-command-for-copying-to-and-pasting-from-clipboard
-  # OSC 52 through tmux (set-clipboard on); the devbox has no xclip or wl-copy.
-  # Outside tmux: pbcopy on the Mac, else OSC 52 straight to the terminal (Rex
-  # on the devbox hands it to the Mac's clipboard).
+  # pbcopy on the Mac, else OSC 52 to the terminal, which Rex hands to the
+  # Mac's clipboard.
   copyToClipboardCmd: >-
-    if [ -n "$TMUX" ]; then printf '%s' {{text}} | tmux load-buffer -w -;
-    elif command -v pbcopy >/dev/null; then printf '%s' {{text}} | pbcopy;
+    if command -v pbcopy >/dev/null; then printf '%s' {{text}} | pbcopy;
     else printf '\033]52;c;%s\a' "$(printf '%s' {{text}} | base64 | tr -d '\n')" >/dev/tty; fi
   # ReadFromClipboardCmd is the command for reading the clipboard.
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-command-for-copying-to-and-pasting-from-clipboard

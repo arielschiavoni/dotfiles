@@ -22,11 +22,10 @@ BREWFILE="$DOTFILES_DIR/install/darwin/Brewfile"
 
 # config/ packages linked into $HOME. pi-safe and cred-broker are Linux-only.
 STOW_PACKAGES="aerospace agents atuin btop claude eza fish gh-dash ghostty git
-gopass hunk lazygit npm nvim opencode pi pnpm sesh starship tmux tuicr yazi"
+gopass hunk lazygit npm nvim opencode pi pnpm starship tuicr yazi"
 
 # tools/crates built for the Mac. pi-safe and cred-broker are Linux-only.
-# devbox-bridge also brings xdg-open, which reaches the same daemon directly.
-RUST_TOOLS="aws-session devbox-bridge git-credential-multiaccount"
+RUST_TOOLS="aws-session git-credential-multiaccount"
 
 # Crates removed from tools/, uninstalled from ~/.cargo/bin when present.
 RETIRED_RUST_TOOLS=""
@@ -263,13 +262,6 @@ for tool in $RETIRED_RUST_TOOLS; do
   fi
 done
 
-# The Mac half of the devbox bridge (links and image paste from the VM).
-# --install rewrites the launchd plist and reloads it, picking up a rebuild.
-if [ -x "$HOME/.cargo/bin/devbox-bridge" ]; then
-  log "loading the devbox-bridge launchd agent"
-  "$HOME/.cargo/bin/devbox-bridge" --install || fail "devbox-bridge --install"
-fi
-
 # ---------------------------------------------------------------------------
 # fish as login shell. /opt/homebrew/bin/fish is a stable symlink across fish
 # upgrades.
@@ -289,28 +281,6 @@ if [ -x "$FISH_PATH" ]; then
   fi
 else
   fail "fish not found at $FISH_PATH"
-fi
-
-# ---------------------------------------------------------------------------
-# tmux plugins. tpm must live at the XDG path tmux.conf sources.
-# ---------------------------------------------------------------------------
-TPM_DIR="$HOME/.config/tmux/plugins/tpm"
-if [ ! -d "$TPM_DIR/.git" ]; then
-  log "cloning tpm"
-  git clone --depth 1 https://github.com/tmux-plugins/tpm "$TPM_DIR" || fail "tpm clone"
-fi
-
-# install_plugins reads TMUX_PLUGIN_MANAGER_PATH from the server, which tpm
-# sets only while sourcing tmux.conf.
-if tmux list-sessions > /dev/null 2>&1; then
-  tmux source-file "$HOME/.config/tmux/tmux.conf" || warn "tmux.conf reload failed"
-fi
-if [ -x "$TPM_DIR/bin/install_plugins" ]; then
-  log "installing tmux plugins"
-  "$TPM_DIR/bin/install_plugins" > /dev/null || fail "tmux plugins (retry with prefix + I)"
-  if [ "$SKIP_UPGRADE" -eq 0 ]; then
-    "$TPM_DIR/bin/update_plugins" all > /dev/null || fail "tmux plugin update"
-  fi
 fi
 
 # ---------------------------------------------------------------------------

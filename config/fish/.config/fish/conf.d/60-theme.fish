@@ -46,11 +46,9 @@ set -g fish_pager_color_selected_background --background=$selection
 # A fish list; fish joins non-path variables with spaces when exporting, so this
 # reaches fzf as a normal option string.
 #
-# Deliberately does NOT append to an inherited $FZF_DEFAULT_OPTS. The previous
-# `export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS ..."` re-appended the whole option
-# set in every nested shell, so the value grew without bound - 437 chars at depth
-# 1, 875 at depth 2, 1313 at depth 3. tmux runs fish inside fish, and popups run
-# `fish -c` inside that, so this compounded quickly. This file owns fzf theming;
+# Deliberately does NOT append to an inherited $FZF_DEFAULT_OPTS: appending
+# re-adds the whole option set in every nested shell (Rex popups run `fish -c`
+# inside fish), so the value grows without bound. This file owns fzf theming;
 # assigning outright is idempotent.
 set -gx FZF_DEFAULT_OPTS \
     --highlight-line \

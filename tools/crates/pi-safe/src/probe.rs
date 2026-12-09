@@ -129,9 +129,6 @@ pub fn run(expect: &str) -> ExitCode {
     for p in HIDDEN_SYSTEM {
         r.expect(!Path::new(p).exists(), format!("{p} hidden"));
     }
-    let tmux = std::env::var_os("TMUX").is_some()
-        || dir_has(Path::new("/tmp"), |n| n.starts_with("tmux-"));
-    r.expect(!tmux, "tmux socket hidden".into());
     let pids = fs::read_dir("/proc").map_or(0, |d| {
         d.flatten()
             .filter(|e| {
@@ -332,10 +329,6 @@ fn aws_home_ok(aws: &Path) -> bool {
     !aws.join("sso").exists()
         && !aws.join("credentials").exists()
         && !real_keys.iter().any(|k| config.contains(k))
-}
-
-fn dir_has(dir: &Path, pred: impl Fn(&str) -> bool) -> bool {
-    fs::read_dir(dir).is_ok_and(|d| d.flatten().any(|e| pred(&e.file_name().to_string_lossy())))
 }
 
 fn on_path(cmd: &str) -> bool {

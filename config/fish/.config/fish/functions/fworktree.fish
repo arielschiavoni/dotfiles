@@ -1,5 +1,5 @@
-function fworktree -d 'Select a repo in ~/repos, create a git worktree, and open a tmux session with nvim and fish'
-    # Exit codes matter: this runs in a `tmux popup -EE`, which closes the popup
+function fworktree -d 'Select a repo in ~/repos, create a git worktree, and open a Rex session with nvim and fish'
+    # Exit codes matter: this runs in a Rex popup with hold, which closes the popup
     # on success and keeps it open on failure. So a deliberate user cancellation
     # returns 0 (popup closes quietly), and only real errors return 1 (popup
     # stays up so the message is readable).
@@ -35,19 +35,12 @@ function fworktree -d 'Select a repo in ~/repos, create a git worktree, and open
     set -l repo_name (basename "$repo_dir")
     set -l session_name "$repo_name/$wt_name"
 
-    # In Rex: the same two tabs in a Rex session
-    if _rex_active
-        _rex_worktree_session "$session_name" "$worktree_dir"
-        return
-    end
+    # An nvim tab and a fish tab; the nvim tab stays active
+    set -l sid (rex new $session_name -c $worktree_dir --window nvim --json -- nvim . | jq -r .session_id)
+    or return 1
+    rex window new fish -s $sid -c $worktree_dir --focus=false >/dev/null
+    or return 1
+    _rex_switch $sid; or return 1
 
-    # Detached session (avoids tmux session nesting) with two windows
-    tmux new-session -d -s "$session_name" -c "$worktree_dir" -n nvim "fish -c 'nvim .'"
-    tmux new-window -t "$session_name" -n fish -c "$worktree_dir" fish
-
-    # Select the first window by name, independent of base-index
-    tmux select-window -t "$session_name:nvim"
-    tmux switch-client -t "$session_name"
-
-    echo "Tmux session '$session_name' created in $worktree_dir."
+    echo "Rex session '$session_name' created in $worktree_dir."
 end

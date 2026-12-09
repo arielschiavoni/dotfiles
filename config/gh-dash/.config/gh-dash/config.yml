@@ -67,7 +67,7 @@ keybindings:
   issues: []
   prs:
     # Both keys delegate to the `gh_pr_review` fish function, which creates a
-    # tmux (or, in Rex, a Rex) session + git worktree named after the PR. See
+    # Rex session + git worktree named after the PR. See
     # config/fish/.config/fish/functions/gh_pr_review.fish
     - key: d
       name: Diff

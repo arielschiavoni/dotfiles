@@ -1,4 +1,4 @@
-function fclone -d 'Pick a GitHub org, then a repo within it, clone it and create tmux session after selection'
+function fclone -d 'Pick a GitHub org, then a repo within it, clone it and open a Rex session after selection'
     # gh-list-repos builds one GraphQL client for its whole process (one
     # token), so it can't fetch orgs that need different accounts in a single
     # call. Picking the org first means only one token is ever needed per

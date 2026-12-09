@@ -1,6 +1,5 @@
--- Rex backend for pi-send.nvim, which only knows tmux panes
--- (lua/plugins/pi-send.lua picks it in Rex). Panes have the fields the tmux
--- backend returns, so the rest of pi-send.lua works on both.
+-- Rex backend for pi-send.nvim (lua/plugins/pi-send.lua): finds the pi
+-- panes, pastes into them and picks one. Panes are the session's Rex blocks that run pi.
 local M = {}
 
 -- Lists the terminal blocks in this terminal's session with the process Rex
@@ -66,7 +65,7 @@ local function find_pi(pid, children, names)
   end
 end
 
--- A paste event, so pi gets a bracketed paste, as tmux paste-buffer gives.
+-- A paste event, so pi gets a bracketed paste.
 local PASTE = [[
 local _, err = rex.call("block.event", {
   session_id = rex.args.session_id,
@@ -106,7 +105,7 @@ function M.focus(pane)
   run({ "rex", "focus", pane.id })
 end
 
--- pi-send's picker lists tmux panes, so this mirrors it for Rex.
+-- A picker over the pi panes.
 function M.choose(cb)
   local ok, panes = pcall(M.panes)
   if not ok then

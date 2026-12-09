@@ -44,10 +44,9 @@ It pulls the repo, re-runs itself from the pulled copy, and converges:
 | -------------- | -------------------------------------------------------------------------- |
 | Homebrew       | Installed if missing; `brew update`, `brew bundle install` (upgrades too)  |
 | Rust           | `rustup` installed or updated; `tools/crates` built, retired ones removed  |
-| devbox-bridge  | launchd agent (re)loaded, so links and image paste work once a VM exists   |
 | Config         | Broken links into `config/` removed, packages stowed one at a time         |
 | Shell          | `/opt/homebrew/bin/fish` in `/etc/shells` and set as login shell           |
-| Plugins        | tpm and tmux plugins, yazi plugins, gh extensions                          |
+| Plugins        | yazi plugins, gh extensions                                                |
 | macOS settings | Keyboard, Finder, Dock, no animations; only differing values are written   |
 | macOS updates  | Listed only: `sudo softwareupdate --install --all --restart` to apply them |
 

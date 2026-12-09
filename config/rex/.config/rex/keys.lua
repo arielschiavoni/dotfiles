@@ -1,14 +1,9 @@
--- Key bindings: tmux.conf (config/tmux/.config/tmux/tmux.conf) key for key,
--- in the same order and sections, so muscle memory carries over.
---
--- How tmux concepts map:
---   prefix C-a + key      sequence "ctrl+a>KEY"
---   key table (-T git)    longer sequence "ctrl+a>g>w"; Escape cancels any
---                         sequence, like `bind -T git Escape`
---   bind -n KEY           plain binding "KEY"
---   bind -r KEY           enters the exclusive `resize` mode (see bottom)
---   display-popup         floating layer (actions.lua `popup`)
---   window / pane         tab / pane (block)
+-- Key bindings. The prefix is ctrl+a:
+--   prefix + key          sequence "ctrl+a>KEY"
+--   key tables            longer sequences "ctrl+a>g>w"; Escape cancels any
+--                         sequence
+--   repeatable keys       enter the exclusive `resize` mode (see bottom)
+--   popups                floating layers (actions.lua `popup`)
 --
 -- Rex reads keys unshifted: | is shift+\, & shift+7, ! shift+1, @ shift+2.
 
@@ -21,7 +16,7 @@ local function prefix(key, action, args)
   rex.bind(PREFIX .. ">" .. key, action, args)
 end
 
--- Popup arguments in tmux's terms: w/h fractions, here = '#{pane_current_path}'.
+-- Popup arguments: w/h fractions of the window; here = the pane's directory.
 local function popup(key, cmd, w, hh, opts)
   local args = { cmd = cmd, w = w, h = hh, here = true }
   for k, v in pairs(opts or {}) do
@@ -47,16 +42,15 @@ prefix("j", "pane.focus.down")
 prefix("k", "pane.focus.up")
 prefix("l", "pane.focus.right")
 
--- H/J/K/L: resize-pane by 5, repeatable (see the resize mode below)
+-- H/J/K/L: resize the pane by 5, repeatable (see the resize mode below)
 prefix("shift+h", "resize_repeat", { direction = "left" })
 prefix("shift+j", "resize_repeat", { direction = "down" })
 prefix("shift+k", "resize_repeat", { direction = "up" })
 prefix("shift+l", "resize_repeat", { direction = "right" })
 
--- vim-tmux-navigator: C-h/j/k/l move between panes, except in vim and fzf,
--- which get the key (nvim moves to the next Rex pane at its own edge, see
--- nvim/lua/plugins/vim-tmux-navigator.lua). Popups keep the key too, as in
--- tmux. The tmux plugin matches the same programs with its is_vim regex.
+-- C-h/j/k/l move between panes, except in vim and fzf, which get the key
+-- (nvim moves to the next Rex pane at its own edge, see
+-- nvim/lua/ariel/navigate.lua). Popups keep the key too.
 local VIM_LIKE = { nvim = true, vim = true, view = true, vimdiff = true, fzf = true }
 
 local function navigate(direction)
@@ -79,7 +73,7 @@ rex.bind("ctrl+l", navigate("right"))
 
 -- C-`: last session (actions.lua)
 rex.bind("ctrl+`", "last_session")
--- C-S-j / C-S-k: previous / next session (switch-client -p / -n)
+-- C-S-j / C-S-k: previous / next session
 rex.bind("ctrl+shift+j", "session.previous")
 rex.bind("ctrl+shift+k", "session.next")
 
@@ -97,9 +91,9 @@ prefix("5", "goto_session", { label = "fa-genius/main" })
 
 -- git table (prefix g) ---------------------------------------------------------
 --
--- The fish functions detect Rex (REX_BLOCK set, TMUX unset) and create and
--- switch sessions with the rex CLI (functions/_rex_*.fish). hold = tmux -EE:
--- the popup closes on success and stays open on failure.
+-- The fish functions create and switch sessions with the rex CLI
+-- (functions/_rex_*.fish). hold: the popup closes on success and stays open
+-- on failure.
 popup("g>w", "fworktree", 0.55, 0.3, { hold = true, label = "fworktree" })
 popup("g>c", "fclone", 0.55, 0.3, { hold = true, label = "fclone" })
 popup("g>shift+c", "fclone_url", 0.55, 0.15, { hold = true, label = " Clone repo from URL " })
@@ -151,7 +145,7 @@ prefix("shift+r", "client.tab.rename")
 popup("p", "find_password", 0.9, 0.9)
 popup("e", "env | fzf", 0.9, 0.9, { here = false })
 
--- Tabs (tmux windows) --------------------------------------------------------
+-- Tabs ------------------------------------------------------------------------
 
 rex.bind("ctrl+[", "client.tab.previous")
 rex.bind("ctrl+]", "client.tab.next")
@@ -162,12 +156,12 @@ prefix("-", "split", { direction = "down" })
 prefix("shift+\\", "split", { direction = "right" })
 
 -- Closing, no confirmation
-prefix("shift+7", "client.tab.close") -- & kill-window
-prefix("x", "pane.close") -- kill-pane
-prefix("shift+x", "pane.close_others") -- kill-pane -a
-prefix("shift+1", "pane.move_to_new_tab") -- ! break-pane
-prefix("ctrl+x", "kill_session_confirm") -- confirm-before kill-session
-prefix("shift+2", "clear_history") -- @ clear-history
+prefix("shift+7", "client.tab.close") -- &
+prefix("x", "pane.close")
+prefix("shift+x", "pane.close_others")
+prefix("shift+1", "pane.move_to_new_tab") -- !
+prefix("ctrl+x", "kill_session_confirm")
+prefix("shift+2", "clear_history") -- @
 
 -- q: toggle the status bar; Rex's counterpart is the sidebar
 prefix("q", "client.sidebar.toggle")
@@ -177,16 +171,16 @@ prefix("s", "session.switch")
 -- a: session from a zoxide directory (actions.lua)
 prefix("a", "session_from_directory")
 
--- tmux defaults that tmux.conf keeps --------------------------------------
+-- Panes, copy mode, palette -------------------------------------------------
 
-prefix("z", "pane.zoom") -- resize-pane -Z
+prefix("z", "pane.zoom")
 -- copy mode: Rex's is vi-style already (v, V, C-v, y, Enter), like
 -- `mode-keys vi` and the copy-mode-vi bindings
 prefix("[", "pane.copy_mode.enter")
-prefix("n", "client.tab.next") -- (p stays gopass, as in tmux.conf)
-prefix("w", "pane.go_to") -- choose-tree
-prefix("shift+4", "session.rename") -- $ rename-session
-prefix("shift+;", "client.palette.toggle") -- : command-prompt
+prefix("n", "client.tab.next") -- (p is gopass)
+prefix("w", "pane.go_to")
+prefix("shift+4", "session.rename") -- $
+prefix("shift+;", "client.palette.toggle") -- :
 
 -- resize mode ----------------------------------------------------------------
 --

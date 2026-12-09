@@ -1,5 +1,5 @@
-function agent_mention -d 'Pick files with fzf and type them as @mentions into a tmux pane'
-    # Usage: agent_mention share|repos <pane-id>
+function agent_mention -d 'Pick files with fzf and type them as @mentions into a Rex block'
+    # Usage: agent_mention share|repos <block-id>
     #   share  ~/share/screenshots, ~/share/agent and ~/share/videos, newest
     #          first: files handed over from the Mac (the stand-in for clipboard
     #          image paste)
@@ -9,12 +9,12 @@ function agent_mention -d 'Pick files with fzf and type them as @mentions into a
     # Both are read-only inside pi-safe, so every pick is readable there too.
     # Tab selects several.
     #
-    # Runs in a `tmux popup -EE`, so a cancel returns 0 (popup closes) and only
+    # Runs in a Rex popup, so a cancel returns 0 (popup closes) and only
     # real errors return 1 (popup stays open with the message).
     set -l mode $argv[1]
-    set -l pane $argv[2]
-    if not contains -- "$mode" share repos; or test -z "$pane"
-        echo "usage: agent_mention share|repos <pane-id>" >&2
+    set -l block $argv[2]
+    if not contains -- "$mode" share repos; or test -z "$block"
+        echo "usage: agent_mention share|repos <block-id>" >&2
         return 1
     end
 
@@ -53,13 +53,6 @@ function agent_mention -d 'Pick files with fzf and type them as @mentions into a
         end
     end
 
-    # A Rex block ID (block:...) comes from the Rex binding; rex send types
-    # text as is.
-    if string match -q 'block:*' -- $pane
-        rex send -b $pane (string join ' ' $mentions)' '
-        return
-    end
-
-    # -l: literal text, not key names; the trailing space ends the mention
-    tmux send-keys -t $pane -l (string join ' ' $mentions)' '
+    # rex send types text as is; the trailing space ends the mention
+    rex send -b $block (string join ' ' $mentions)' '
 end

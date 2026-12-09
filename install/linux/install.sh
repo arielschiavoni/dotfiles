@@ -4,7 +4,6 @@ sudo pacman -S --needed \
 	ghostty \
 	neovim \
 	fastfetch \
-	tmux \
 	fzf \
 	ripgrep \
 	fd \
@@ -44,7 +43,6 @@ sudo pacman -S --needed \
 # they are available in the Arch User Repo (AUR) and need to be installed with care a review!
 yay -S --needed \
 	google-chrome \
-	sesh-bin \
   extension-manager \
   1password
 

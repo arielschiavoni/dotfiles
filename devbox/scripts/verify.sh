@@ -101,78 +101,7 @@ du -h ~/.lima/"$INSTANCE"/disk ~/.lima/"$INSTANCE"/diffdisk \
 info "run 'sudo fstrim -av' in the guest, then compare"
 
 echo
-echo "[8] guest -> host bridge (tools/crates/devbox-bridge)"
-# LIMITATION: this confirms both halves are PRESENT and that the guest binaries
-# validate, but CANNOT confirm delivery - guest commands here run through
-# `limactl shell`, which has no reverse tunnel. The manual end-to-end checks are
-# printed at the end of this section.
-BRIDGE_PORT=17325
-DAEMON="$HOME/.cargo/bin/devbox-bridge"
-
-info "presence and validation only - delivery needs an 'ssh devbox' session"
-
-if [ -x "$DAEMON" ]; then
-  # --status also fails on a missing pngpaste, which looks like a healthy
-  # daemon from the outside.
-  if STATUS_OUT=$("$DAEMON" --status 2>&1); then
-    ok "host daemon installed, loaded, listening, and can read the clipboard"
-  else
-    bad "host daemon present but not fully operational"
-  fi
-  echo "$STATUS_OUT" | sed 's/^/        /'
-else
-  bad "host daemon not installed - run $(dirname "$0")/../../install/darwin/install.sh"
-fi
-
-# Its absence shows up as a bare "connection refused" inside lazygit.
-if grep -qs "RemoteForward 127.0.0.1:${BRIDGE_PORT}" "$HOME/.ssh/config"; then
-  ok "~/.ssh/config has the reverse tunnel"
-else
-  bad "~/.ssh/config is missing: RemoteForward 127.0.0.1:${BRIDGE_PORT} 127.0.0.1:${BRIDGE_PORT}"
-  info "regenerate the block with $(dirname "$0")/ssh-config.sh"
-fi
-
-# Absolute paths, not `command -v`: `limactl shell` has no mise activation, so
-# PATH here is not what a real session sees and a lookup would report a false
-# negative. ~/.cargo/bin is on the real PATH via fish conf.d/20-path.fish.
-GUEST_XDG_OPEN='$HOME/.cargo/bin/xdg-open'
-if g bash -lc "test -x $GUEST_XDG_OPEN"; then
-  ok "guest xdg-open is installed"
-  # Exercises the binary without the tunnel: a non-http URL is refused locally,
-  # before any socket opens.
-  if g bash -lc "$GUEST_XDG_OPEN file:///etc/passwd" >/dev/null 2>&1; then
-    bad "guest xdg-open ACCEPTED file:// - it must refuse non-http(s) URLs"
-  else
-    ok "guest xdg-open refuses non-http(s) URLs"
-  fi
-else
-  bad "guest xdg-open missing - re-run provision/20-user.sh in the VM"
-fi
-
-GUEST_XCLIP='$HOME/.cargo/bin/xclip'
-if g bash -lc "test -x $GUEST_XCLIP"; then
-  ok "guest xclip is installed"
-  # Refused locally, before any socket opens - so this works without the tunnel.
-  if g bash -lc "$GUEST_XCLIP -selection primary -t image/png -o" >/dev/null 2>&1; then
-    bad "guest xclip ACCEPTED -selection primary - it must only serve clipboard"
-  else
-    ok "guest xclip refuses unsupported invocations"
-  fi
-else
-  bad "guest xclip missing - re-run provision/20-user.sh in the VM"
-fi
-
-info "end-to-end (manual, needs the tunnel):"
-info "    ssh devbox   then   xdg-open https://example.com"
-# Exit 1 with no output means the round trip worked and the Mac simply has no
-# image copied - which is the cheapest proof the whole path is alive, since it
-# needs nothing on your clipboard. Exit 2 means the bridge is broken.
-info "    ssh devbox   then   xclip -selection clipboard -t TARGETS -o; echo \$status"
-info "        1 = tunnel fine, no image copied    2 = bridge broken"
-info "        0 = prints image/png, after copying an image on the Mac"
-
-echo
-echo "[9] Docker"
+echo "[8] Docker"
 g systemctl is-active docker >/dev/null 2>&1 \
   && ok "docker.service active" || bad "docker.service not active"
 g systemctl is-enabled docker >/dev/null 2>&1 \
@@ -187,7 +116,7 @@ g bash -lc "docker run --rm hello-world >/dev/null 2>&1" \
   && ok "docker run hello-world succeeded" || bad "docker run hello-world failed"
 
 echo
-echo "[10] pi-safe sandbox (bubblewrap + pasta)"
+echo "[9] pi-safe sandbox (bubblewrap + pasta)"
 g bash -lc "command -v bwrap >/dev/null && command -v pasta >/dev/null" \
   && ok "bwrap and pasta installed" || bad "bwrap/pasta missing - re-run provision/00-system.sh"
 # Runs the leak tests inside the real sandbox from the dotfiles checkout.
@@ -202,7 +131,7 @@ else
 fi
 
 echo
-echo "[11] Rex over SSH"
+echo "[10] Rex over SSH"
 g systemctl --user is-active rex.socket >/dev/null 2>&1 \
   && ok "personal Rex socket active" || bad "personal Rex socket not active"
 if [ "$(g loginctl show-user devbox -p Linger --value)" = yes ]; then
@@ -211,12 +140,12 @@ else
   bad "linger disabled for devbox"
 fi
 if [ "$INSTANCE" = devbox ]; then
-  if ssh -o BatchMode=yes -o ConnectTimeout=5 devbox-rex rex version >/dev/null 2>&1; then
-    ok "devbox-rex can run Rex over SSH"
+  if ssh -o BatchMode=yes -o ConnectTimeout=5 devbox rex version >/dev/null 2>&1; then
+    ok "devbox can run Rex over SSH"
   else
-    bad "devbox-rex cannot run Rex over SSH - check ~/.ssh/config"
+    bad "devbox cannot run Rex over SSH - check ~/.ssh/config"
   fi
-  info "end-to-end from the Mac: rex -S ssh://devbox-rex ls"
+  info "end-to-end from the Mac: rex -S ssh://devbox ls"
 fi
 
 echo

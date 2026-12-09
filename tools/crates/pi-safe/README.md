@@ -20,7 +20,7 @@ devbox VM
     │                     auth.json is a copy without tokens (broker)
     ├── ~/.ssh ~/.aws ~/.gnupg ~/.docker ...      invisible
     ├── /run (docker.sock, ssh/gpg agent, bus)    invisible
-    ├── tmux socket, other processes, secret env  invisible
+    ├── other processes, secret env               invisible
     └── network           internet yes, the VM's localhost no (unless allowed)
                           via the credential broker, cred-broker (127.0.0.1:18080)
 ```
@@ -56,11 +56,10 @@ then open `http://localhost:<port>` on the Mac and sign in with the password
 it prints. `::` and not `127.0.0.1`: pasta hands Lima's forwarded connections
 to the sandbox over `::1` or its own interface address, never `127.0.0.1`.
 
-tmux: `prefix o s` opens it in a split (`prefix o p` is the unsandboxed pi);
-`prefix o f` picks files in `~/share/screenshots`, `~/share/agent` and `~/share/videos` with fzf
-and types them into the prompt as `@mentions` - the
-sandbox's stand-in for clipboard image paste; `prefix o r` does the same for a
-file from another repo in `~/repos`.
+Rex: `prefix o s` opens it in a split (`prefix o p` is the unsandboxed pi);
+`prefix o f` picks files in `~/share/screenshots`, `~/share/agent` and
+`~/share/videos` with fzf and types them into the prompt as `@mentions`;
+`prefix o r` does the same for a file from another repo in `~/repos`.
 
 Exit codes: pi's own; `1` for a refused directory or a failed `--check`; `2`
 when pi-safe itself fails.

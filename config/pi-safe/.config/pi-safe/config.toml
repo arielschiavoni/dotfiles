@@ -40,8 +40,8 @@ publish_ports = []
 # (mise, git config, skills, and ~/repos for context from other projects,
 # its secrets covered by `hidden` below). Plus three ~/share dirs, and never the rest of ~/share, which can hold
 # sensitive files such as exported keys: screenshots in place of clipboard
-# image paste (the Mac clipboard bridge stays out of the sandbox), agent
-# for any other file to hand over, and videos. Mention them with tmux `prefix o f`. And
+# image paste, agent for any other file to hand over, and videos. Mention them
+# with Rex `prefix o f`. And
 # the pnpm global config (config/pnpm: config.yaml only - its auth.ini runs
 # gopass, which the sandbox lacks; cred-broker adds the GitHub Packages
 # tokens by package scope) and the npm user config (config/npm). And the BORK

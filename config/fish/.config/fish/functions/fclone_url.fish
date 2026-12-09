@@ -1,4 +1,4 @@
-function fclone_url -d 'Paste a repo URL, clone it as bare repo with worktrees and open a tmux session'
+function fclone_url -d 'Paste a repo URL, clone it as bare repo with worktrees and open a Rex session'
     read -P 'repo url> ' -l input
     or return 0
     test -z "$input"; and return 0

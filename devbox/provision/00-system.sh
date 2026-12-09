@@ -313,11 +313,7 @@ fi
 # $XDG_RUNTIME_DIR/rex/server.sock. `systemctl --global enable` turns the
 # socket on for every user, and linger keeps the user manager - and so the
 # socket - available when nobody is logged in. The Rex client connects via
-# ssh://devbox-rex and finds the personal socket as the devbox user.
-#
-# Earlier versions added an anonymous plain-HTTP listener on 127.0.0.1:7297
-# through a drop-in; removing it closes that port from the next server start,
-# as restarting here would end every program in the sessions.
+# ssh://devbox and finds the personal socket as the devbox user.
 # ---------------------------------------------------------------------------
 # Checks the package, not the command: Ubuntu's Perl rex also installs
 # /usr/bin/rex.
@@ -345,31 +341,22 @@ fi
 if rex_installed; then
   systemctl --global enable rex.socket >/dev/null 2>&1 || log "WARN: rex.socket"
   loginctl enable-linger devbox >/dev/null 2>&1 || log "WARN: enable-linger devbox"
-
-  if [ -e /etc/systemd/user/rex.service.d/http-listen.conf ]; then
-    rm -f /etc/systemd/user/rex.service.d/http-listen.conf
-    rmdir /etc/systemd/user/rex.service.d 2>/dev/null || true
-    # A user manager that is already up has rex.service loaded, so it only
-    # drops the old ExecStart after a reload.
-    systemctl --user -M devbox@ daemon-reload >/dev/null 2>&1 || true
-  fi
 fi
 
 # ---------------------------------------------------------------------------
 # xterm-ghostty terminfo - resolve the TERM that ssh forwards from the Mac
 #
-# Ghostty sends TERM=xterm-ghostty and ssh forwards it verbatim. Two separate
-# things need that name to resolve on this side:
+# Ghostty sends TERM=xterm-ghostty and ssh (or `limactl shell`) forwards it
+# verbatim. Two separate things need that name to resolve on this side:
 #
 #   startup     ncurses bails out with "missing or unsuitable terminal" on an
-#               unknown TERM, so tmux, fish and nvim refuse to start.
+#               unknown TERM, so fish and nvim refuse to start.
 #   capability  programs read TERM to decide what the terminal can do.
-#               snacks.nvim resolves the name through tmux
-#               (#{client_termname}) and enables the kitty graphics protocol -
-#               image previews - only when it recognises a terminal that
-#               speaks it. Pinning a generic TERM=xterm-256color in the ssh
-#               config silences the startup error but keeps images off, which
-#               is why the real name has to work here instead.
+#               snacks.nvim enables the kitty graphics protocol - image
+#               previews - only when it recognises a terminal that speaks it.
+#               Pinning a generic TERM=xterm-256color silences the startup
+#               error but keeps images off, which is why the real name has to
+#               work here instead.
 #
 # ncurses-term carries Ghostty's capabilities under the bare name `ghostty`,
 # so xterm-ghostty needs an alias to resolve at all. use= inherits the whole

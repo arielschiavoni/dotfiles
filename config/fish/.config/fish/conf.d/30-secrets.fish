@@ -7,7 +7,7 @@
 # Cache lives at ~/.cache/gopass/shell-env; delete it to force a refresh, or run
 # `fish_reload`, which removes it for you.
 #
-# Deliberately NOT guarded by `status is-interactive`: scripts and tmux popups
+# Deliberately NOT guarded by `status is-interactive`: scripts and Rex popups
 # need these API tokens too.
 if command -q gopass
     set -l gopass_cache ~/.cache/gopass/shell-env
