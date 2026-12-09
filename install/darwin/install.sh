@@ -463,19 +463,6 @@ if [ "$SKIP_DEFAULTS" -eq 0 ]; then
   set_default com.apple.dock expose-animation-duration -float 0
   set_default com.apple.dock mineffect -string scale
 
-  # Reduce motion: crossfades instead of the sliding Space switch, the one
-  # system animation without its own key. The domain is protected: the write
-  # needs Full Disk Access for the terminal, so without it this only warns.
-  if [ "$(defaults read com.apple.universalaccess reduceMotion 2> /dev/null || true)" != 1 ]; then
-    if defaults write com.apple.universalaccess reduceMotion -bool true 2> /dev/null; then
-      echo "    com.apple.universalaccess reduceMotion = true"
-      CHANGED_DOMAINS="${CHANGED_DOMAINS}com.apple.universalaccess "
-    else
-      warn "reduceMotion needs Full Disk Access for the terminal; or turn on"
-      warn "System Settings > Accessibility > Motion > Reduce motion by hand"
-    fi
-  fi
-
   # Applies keyboard and trackpad settings to the running session.
   case "$CHANGED_DOMAINS" in *" NSGlobalDomain "* | *Multitouch*)
     /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u \
