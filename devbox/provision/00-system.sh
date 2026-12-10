@@ -270,6 +270,7 @@ apt-get install -y --no-install-recommends \
   ca-certificates \
   build-essential \
   libssl-dev \
+  libsqlite3-dev \
   stow \
   unzip \
   ncurses-term \
