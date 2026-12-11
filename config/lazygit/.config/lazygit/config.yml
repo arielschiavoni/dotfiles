@@ -414,8 +414,8 @@ os:
   # pbcopy on the Mac, else OSC 52 to the terminal, which Rex hands to the
   # Mac's clipboard.
   copyToClipboardCmd: >-
-    if command -v pbcopy >/dev/null; then printf '%s' {{text}} | pbcopy;
-    else printf '\033]52;c;%s\a' "$(printf '%s' {{text}} | base64 | tr -d '\n')" >/dev/tty; fi
+    sh -c 'if command -v pbcopy >/dev/null; then printf "%s" "$1" | pbcopy;
+    else printf "\033]52;c;%s\a" "$(printf "%s" "$1" | base64 | tr -d "\n")" >/dev/tty; fi' _ {{text}}
   # ReadFromClipboardCmd is the command for reading the clipboard.
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-command-for-copying-to-and-pasting-from-clipboard
   readFromClipboardCmd: ""
