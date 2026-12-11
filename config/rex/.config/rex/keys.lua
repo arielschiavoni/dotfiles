@@ -81,25 +81,22 @@ rex.bind("ctrl+shift+k", "session.next")
 -- app, so there is nothing to detach: switch hosts instead.
 rex.bind("alt+`", "client.host.switch")
 
--- 0-5: direct access to sessions
+-- 0-2: direct access to sessions
 prefix("0", "goto_session", { label = "base" })
 prefix("1", "goto_session", { label = "notes" })
 prefix("2", "goto_session", { label = "falcon-renderer/main" })
-prefix("3", "goto_session", { label = "site-search/main" })
-prefix("4", "goto_session", { label = "audi-genius/main" })
-prefix("5", "goto_session", { label = "fa-genius/main" })
 
 -- git table (prefix g) ---------------------------------------------------------
 --
 -- The fish functions create and switch sessions with the rex CLI
 -- (functions/_rex_*.fish). hold: the popup closes on success and stays open
 -- on failure.
-popup("g>w", "fworktree", 0.55, 0.3, { hold = true, label = "fworktree" })
-popup("g>c", "fclone", 0.55, 0.3, { hold = true, label = "fclone" })
-popup("g>shift+c", "fclone_url", 0.55, 0.15, { hold = true, label = " Clone repo from URL " })
+popup("g>w", "fworktree", 0.5, 0.5, { hold = true, label = "fworktree" })
+popup("g>c", "fclone", 0.5, 0.5, { hold = true, label = "fclone" })
+popup("g>shift+c", "fclone_url", 0.5, 0.5, { hold = true, label = " Clone repo from URL " })
 popup("g>d", "gh dash", 1, 1, { label = "gh dash", title = "gh-dash" })
-popup("g>x", "git_pr_cleanup", 0.55, 0.3, { label = "git_pr_cleanup" })
-popup("g>shift+x", "git_pr_cleanup --force", 0.55, 0.3, { label = "git_pr_cleanup --force" })
+popup("g>x", "git_pr_cleanup", 0.5, 0.5, { label = "git_pr_cleanup" })
+popup("g>shift+x", "git_pr_cleanup --force", 0.5, 0.5, { label = "git_pr_cleanup --force" })
 -- typed into the pane: GITHUB_TOKEN must land in the calling shell
 prefix("g>t", "send_line", { text = "github_token_pick" })
 
@@ -127,21 +124,15 @@ prefix("o>t", "split", { direction = "right", cmd = "pi_translate" })
 prefix("o>f", "agent_mention", { mode = "share" })
 prefix("o>r", "agent_mention", { mode = "repos" })
 -- b = the bork CLI build pi runs; l = link capability skills into the project
-popup("o>b", "bork_use", 0.55, 0.3, { hold = true })
-popup("o>l", "skill_link", 0.7, 0.6, { hold = true })
+popup("o>b", "bork_use", 0.5, 0.5, { hold = true })
+popup("o>l", "skill_link", 0.5, 0.5, { hold = true })
 
 -- Tools ----------------------------------------------------------------------
 
 -- .: lazygit in a full-screen popup
 popup(".", "lazygit", 1, 1, { label = "lazygit" })
 -- /: resterm HTTP client in a full-screen popup
-popup(
-	"/",
-	"resterm --workspace ~/share/requests --env-file ~/share/requests/http-client.env.json --env emea_stage",
-	1,
-	1,
-	{ here = false, label = "resterm" }
-)
+popup("/", "resterm --workspace ~/share/requests -R", 1, 1, { here = false, label = "resterm" })
 -- ,: hunk diff in a dedicated tab
 prefix(",", "new_window", { label = "hunk", cmd = "hunk diff" })
 -- T: tuicr working-tree review, split and zoomed
@@ -150,8 +141,8 @@ prefix("shift+t", "split_zoomed", { cmd = "tuicr -w" })
 prefix("shift+r", "client.tab.rename")
 
 -- p: gopass; e: environment variables
-popup("p", "find_password", 0.9, 0.9)
-popup("e", "env | fzf", 0.9, 0.9, { here = false })
+popup("p", "find_password", 0.5, 0.5)
+popup("e", "env | fzf", 0.5, 0.5, { here = false })
 
 -- Tabs ------------------------------------------------------------------------
 
@@ -196,7 +187,7 @@ prefix("shift+;", "client.palette.toggle") -- :
 -- do not reach the terminal; Escape or Enter leaves.
 rex.mode("resize", { exclusive = true })
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
-	rex.bind("resize/shift+" .. key, "pane.resize", { direction = direction, amount = 5 })
-	rex.bind("resize/" .. key, "pane.resize", { direction = direction, amount = 5 })
+	rex.bind("resize/shift+" .. key, "pane.resize", { direction = direction, amount = 2 })
+	rex.bind("resize/" .. key, "pane.resize", { direction = direction, amount = 2 })
 end
 rex.bind("resize/enter", "client.mode.exit")
