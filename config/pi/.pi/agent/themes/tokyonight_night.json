@@ -1,6 +1,5 @@
 {
   "$schema": "https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/coding-agent/src/modes/interactive/theme/theme-schema.json",
-  "$comment": "From https://github.com/folke/tokyonight.nvim/blob/main/extras/pi/tokyonight_night.json (generated from the night style, same colors as neovim).",
   "name": "tokyonight",
   "colors": {
     "accent": "#7aa2f7",
@@ -53,11 +52,13 @@
     "syntaxPunctuation": "#89ddff",
 
     "thinkingOff": "#545c7e",
-    "thinkingMinimal": "#737aa2",
-    "thinkingLow": "#394b70",
-    "thinkingMedium": "#7aa2f7",
-    "thinkingHigh": "#bb9af7",
-    "thinkingXhigh": "#9d7cd8",
+    "thinkingMinimal": "#7dcfff",
+    "thinkingLow": "#7aa2f7",
+    "thinkingMedium": "#bb9af7",
+    "thinkingHigh": "#ff9e64",
+    "thinkingXhigh": "#f7768e",
+
+    "thinkingMax": "#db4b4b",
 
     "bashMode": "#ff9e64"
   }

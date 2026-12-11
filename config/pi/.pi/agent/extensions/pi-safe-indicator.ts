@@ -6,6 +6,6 @@ export default function (pi: ExtensionAPI) {
   if (process.env.PI_SAFE !== "1") return;
 
   pi.on("session_start", async (_event, ctx) => {
-    ctx.ui.setStatus("pi-safe", ctx.ui.theme.fg("success", "🔒 pi-safe"));
+    ctx.ui.setStatus("pi-safe", ctx.ui.theme.fg("syntaxString", "🔒 pi-safe"));
   });
 }
