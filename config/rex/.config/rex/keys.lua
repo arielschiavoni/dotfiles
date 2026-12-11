@@ -135,7 +135,13 @@ popup("o>l", "skill_link", 0.7, 0.6, { hold = true })
 -- .: lazygit in a full-screen popup
 popup(".", "lazygit", 1, 1, { label = "lazygit" })
 -- /: resterm HTTP client in a full-screen popup
-popup("/", "resterm --workspace ~/share/requests", 1, 1, { here = false, label = "resterm" })
+popup(
+	"/",
+	"resterm --workspace ~/share/requests --env-file ~/share/requests/http-client.env.json --env emea_stage",
+	1,
+	1,
+	{ here = false, label = "resterm" }
+)
 -- ,: hunk diff in a dedicated tab
 prefix(",", "new_window", { label = "hunk", cmd = "hunk diff" })
 -- T: tuicr working-tree review, split and zoomed
