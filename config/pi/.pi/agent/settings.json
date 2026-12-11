@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultProvider": "github-copilot",
-  "defaultModel": "gpt-6.1-terra",
+  "defaultModel": "gemini-4-neon",
   "defaultThinkingLevel": "medium",
   "theme": "tokyonight",
   "enableInstallTelemetry": false,
