@@ -96,7 +96,9 @@ The fish functions behind the popups drive sessions with the rex CLI:
 - **Show Key Sequence Hints** on: a which-key list after `ctrl+a` or
   `ctrl+a>g`.
 - **Option Key** sends Alt, for `` alt+` ``.
-- Theme: Import Theme File with Ghostty's tokyonight.
+- Theme: Import Theme File with `.config/rex/themes/tokyonight_night`, folke's
+  [Ghostty theme](https://github.com/folke/tokyonight.nvim/blob/main/extras/ghostty/tokyonight_night)
+  (the same colors as neovim and pi).
 
 ### Notes
 
