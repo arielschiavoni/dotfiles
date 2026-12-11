@@ -100,8 +100,8 @@ The fish functions behind the popups drive sessions with the rex CLI:
 
 ### Notes
 
-- pi-send.nvim (`<leader>i…`) renders the context;
-  `nvim/lua/ariel/pi_send_rex.lua` finds the pi blocks and pastes into them.
+- pi-send.nvim (`<leader>i…`) renders the context and finds the pi blocks;
+  `nvim/lua/plugins/pi-send.lua` pastes into them and focuses the block.
 - `` C-` `` runs `last_session`: back through focus history to the latest
   session other than this one.
 - Links open on the Mac with `rex open` (`$BROWSER` is `rex-open`), and
