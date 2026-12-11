@@ -153,29 +153,9 @@ return {
     -- This setup implies to install the LSP only once with Mason. One could use mason-lspconfig to ensure the LSP is
     -- installed through mason but that implies to load this plugin every time nvim is started which increases startup time (~30ms)
     local servers = {
-      lua_ls = {
-        settings = {
-          Lua = {
-            runtime = {
-              -- Tell the language server which version of Lua you're using (most likely LuaJIT in the case of Neovim)
-              version = "LuaJIT",
-              -- Setup your lua path
-              path = vim.split(package.path, ";"),
-            },
-            diagnostics = {
-              -- Get the language server to recognize the `vim` global
-              globals = { "vim" },
-            },
-            workspace = {
-              -- Make the server aware of Neovim runtime files
-              library = vim.api.nvim_get_runtime_file("", true),
-              checkThirdParty = false,
-            },
-            -- Do not send telemetry data containing a randomized but unique identifier
-            telemetry = { enable = false },
-          },
-        },
-      },
+      -- settings live in .luarc.json (globals, ignored dirs, library) so that
+      -- they apply per project
+      emmylua_ls = true,
       -- TS7 native Go LSP — uses built-in root_dir which checks for a tsc binary >= 7
       -- and handles deno exclusion. Falls back silently if no TS7 binary is found.
       tsc = true,

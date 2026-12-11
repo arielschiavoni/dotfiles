@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime": { "version": "LuaJIT" },
+  "diagnostics": { "globals": ["vim"] },
+  "workspace": {
+    "library": ["$VIMRUNTIME"],
+    "ignoreDir": ["tools/target", "node_modules", ".browser"],
+    "checkThirdParty": false
+  },
+  "telemetry": { "enable": false }
+}

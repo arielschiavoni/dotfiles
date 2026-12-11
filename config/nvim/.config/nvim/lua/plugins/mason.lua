@@ -15,7 +15,7 @@ return {
     -- https://github.com/williamboman/mason-lspconfig.nvim/blob/main/doc/server-mapping.md
     ensure_installed = {
       "js-debug-adapter",
-      "lua-language-server",
+      "emmylua_ls",
       "typescript-language-server",
       "graphql-language-service-cli",
       "yaml-language-server",
