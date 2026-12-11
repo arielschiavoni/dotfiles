@@ -1,7 +1,7 @@
 return {
   -- file manager in vim
   "stevearc/oil.nvim",
-  event = "VeryLazy",
+  lazy = false,
   keys = {
     {
       "-",
