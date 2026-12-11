@@ -13,16 +13,16 @@ local PREFIX = "ctrl+a"
 
 -- Bind "ctrl+a>KEY".
 local function prefix(key, action, args)
-  rex.bind(PREFIX .. ">" .. key, action, args)
+	rex.bind(PREFIX .. ">" .. key, action, args)
 end
 
 -- Popup arguments: w/h fractions of the window; here = the pane's directory.
 local function popup(key, cmd, w, hh, opts)
-  local args = { cmd = cmd, w = w, h = hh, here = true }
-  for k, v in pairs(opts or {}) do
-    args[k] = v
-  end
-  prefix(key, "popup", args)
+	local args = { cmd = cmd, w = w, h = hh, here = true }
+	for k, v in pairs(opts or {}) do
+		args[k] = v
+	end
+	prefix(key, "popup", args)
 end
 
 -- Prefix ---------------------------------------------------------------------
@@ -54,14 +54,14 @@ prefix("shift+l", "resize_repeat", { direction = "right" })
 local VIM_LIKE = { nvim = true, vim = true, view = true, vimdiff = true, fzf = true }
 
 local function navigate(direction)
-  return function(ctx)
-    local name = h.foreground_name(ctx.block_id)
-    if (name and VIM_LIKE[name]) or h.in_floating_layer(ctx.block_id) then
-      return false -- not handled: the key goes to the program
-    end
-    rex.session.focus_direction({ direction = direction })
-    return true
-  end
+	return function(ctx)
+		local name = h.foreground_name(ctx.block_id)
+		if (name and VIM_LIKE[name]) or h.in_floating_layer(ctx.block_id) then
+			return false -- not handled: the key goes to the program
+		end
+		rex.session.focus_direction({ direction = direction })
+		return true
+	end
 end
 
 rex.bind("ctrl+h", navigate("left"))
@@ -118,8 +118,8 @@ prefix("o>o", "split", { direction = "right", cmd = "opencode" })
 prefix("o>p", "split", { direction = "right", cmd = "pi" })
 -- pi sandboxed (bubblewrap): keep the pane open if pi-safe refuses the dir
 prefix("o>s", "split", {
-  direction = "right",
-  cmd = "pi-safe; or read -n1 -P '[pi-safe failed - press a key]'",
+	direction = "right",
+	cmd = "pi-safe; or read -n1 -P '[pi-safe failed - press a key]'",
 })
 prefix("o>t", "split", { direction = "right", cmd = "pi_translate" })
 -- @mentions typed into the focused pane: f = files from the Mac, r = a file
@@ -134,6 +134,8 @@ popup("o>l", "skill_link", 0.7, 0.6, { hold = true })
 
 -- .: lazygit in a full-screen popup
 popup(".", "lazygit", 1, 1, { label = "lazygit" })
+-- /: resterm HTTP client in a full-screen popup
+popup("/", "resterm --workspace ~/share/requests", 1, 1, { here = false, label = "resterm" })
 -- ,: hunk diff in a dedicated tab
 prefix(",", "new_window", { label = "hunk", cmd = "hunk diff" })
 -- T: tuicr working-tree review, split and zoomed
@@ -188,7 +190,7 @@ prefix("shift+;", "client.palette.toggle") -- :
 -- do not reach the terminal; Escape or Enter leaves.
 rex.mode("resize", { exclusive = true })
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
-  rex.bind("resize/shift+" .. key, "pane.resize", { direction = direction, amount = 5 })
-  rex.bind("resize/" .. key, "pane.resize", { direction = direction, amount = 5 })
+	rex.bind("resize/shift+" .. key, "pane.resize", { direction = direction, amount = 5 })
+	rex.bind("resize/" .. key, "pane.resize", { direction = direction, amount = 5 })
 end
 rex.bind("resize/enter", "client.mode.exit")

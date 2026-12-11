@@ -55,6 +55,8 @@ zoxide = "latest"
 # Terminal markdown previewer; not in the mise registry, so it comes from the
 # GitHub release binaries.
 "github:RivoLink/leaf" = "latest"
+# Terminal API client for .http/.rest files.
+"github:unkn0wn-root/resterm" = "latest"
 # Browser automation for agents (skills agent-browser, agent-browser-local).
 # The npm package, not the GitHub binary: only it bundles the guides that
 # `agent-browser skills get core` prints, matching the installed version.
