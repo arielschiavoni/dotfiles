@@ -131,8 +131,6 @@ popup("o>l", "skill_link", 0.5, 0.5, { hold = true })
 
 -- .: lazygit in a full-screen popup
 popup(".", "lazygit", 1, 1, { label = "lazygit" })
--- /: resterm HTTP client in a full-screen popup
-popup("/", "resterm --workspace ~/share/requests -R", 1, 1, { here = false, label = "resterm" })
 -- b: btop in a full-screen popup
 popup("b", "btop", 1, 1, { here = false, label = "btop" })
 -- w: witr in a full-screen popup
