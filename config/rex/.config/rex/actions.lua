@@ -127,6 +127,55 @@ rex.action({
   end,
 })
 
+local function window_for_block(view, block_id)
+  local windows = view.windows or {}
+  if block_id ~= nil then
+    for _, win in ipairs(windows) do
+      for _, layer in ipairs(win.layers or {}) do
+        for _, b in ipairs(layer.blocks or {}) do
+          if b.block_id == block_id then
+            return win
+          end
+        end
+      end
+    end
+  end
+  for _, win in ipairs(windows) do
+    if win.window_id == view.active_window_id then
+      return win
+    end
+  end
+end
+
+-- prefix x: close the focused pane, or its tab when it is the last pane, or
+-- the session when it is the last tab.
+rex.action({
+  name = "close_pane",
+  title = "Close Pane (or Tab / Session)",
+  category = CATEGORY,
+  run = function(ctx)
+    local view, err = rex.session.view({})
+    if err ~= nil then
+      error(err, 0)
+    end
+    local windows = view.windows or {}
+    local win = window_for_block(view, ctx.block_id)
+    local blocks = 0
+    if win ~= nil then
+      for _, layer in ipairs(win.layers or {}) do
+        blocks = blocks + #(layer.blocks or {})
+      end
+    end
+    if blocks > 1 then
+      rex.client.queue("pane.close")
+    elseif #windows > 1 then
+      rex.client.queue("client.tab.close")
+    else
+      rex.client.queue("session.close")
+    end
+  end,
+})
+
 -- Sessions -------------------------------------------------------------------
 
 -- prefix 0-5: jump to a session by label.
@@ -158,6 +207,43 @@ rex.action({
     if r.reversed then
       h.select_session(ctx, r.session_id, ctx.server)
     end
+  end,
+})
+
+-- M-`: hop to the session last left through a hop, on the other host. Each
+-- hop stores the session it leaves (server, id) in a file, so the next hop
+-- swaps back. Before the first hop there is nothing stored: the host switcher
+-- opens instead.
+local HOP_FILE = (os.getenv("TMPDIR") or "/tmp") .. "/rex-host-hop"
+
+local function read_hop()
+  local f = io.open(HOP_FILE, "r")
+  if not f then
+    return nil
+  end
+  local server, id = (f:read("*l") or ""):match("^([^\t]*)\t(.+)$")
+  f:close()
+  if id then
+    return server ~= "" and server or nil, id
+  end
+end
+
+rex.action({
+  name = "host_hop",
+  title = "Hop to Last Host",
+  category = CATEGORY,
+  run = function(ctx)
+    local server, id = read_hop()
+    local f = io.open(HOP_FILE, "w")
+    if f then
+      f:write((ctx.server or "") .. "\t" .. ctx.session_id .. "\n")
+      f:close()
+    end
+    if id == nil or server == ctx.server then
+      rex.client.queue("client.host.switch")
+      return
+    end
+    h.select_session(ctx, id, server)
   end,
 })
 

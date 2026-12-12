@@ -78,13 +78,13 @@ rex.bind("ctrl+shift+j", "session.previous")
 rex.bind("ctrl+shift+k", "session.next")
 
 -- M-`: the devbox hop. Rex reaches the devbox as a remote host in the same
--- app, so there is nothing to detach: switch hosts instead.
-rex.bind("alt+`", "client.host.switch")
+-- app, so there is nothing to detach: jump to the last session on the other
+-- host (actions.lua).
+rex.bind("alt+`", "host_hop")
 
 -- 0-2: direct access to sessions
 prefix("0", "goto_session", { label = "base" })
 prefix("1", "goto_session", { label = "notes" })
-prefix("2", "goto_session", { label = "falcon-renderer/main" })
 
 -- git table (prefix g) ---------------------------------------------------------
 --
@@ -158,7 +158,7 @@ prefix("shift+\\", "split", { direction = "right" })
 
 -- Closing, no confirmation
 prefix("shift+7", "client.tab.close") -- &
-prefix("x", "pane.close")
+prefix("x", "close_pane")
 prefix("shift+x", "pane.close_others")
 prefix("shift+1", "pane.move_to_new_tab") -- !
 prefix("ctrl+x", "kill_session_confirm")
