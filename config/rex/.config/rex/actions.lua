@@ -1,5 +1,6 @@
--- Custom actions: what Rex has no single built-in action for. keys.lua binds them; each also shows up in the command palette
--- (category "Custom") and runs from the CLI with `rex do NAME key=value`.
+-- Custom actions: what Rex has no single built-in action for. keys.lua binds
+-- them; each also shows up in the command palette (category "Custom") and
+-- runs from the CLI with `rex do NAME key=value`.
 
 local h = require("helpers")
 
@@ -58,6 +59,8 @@ rex.action({
 
 -- Panes and windows ----------------------------------------------------------
 
+-- prefix - / prefix |, and the agent splits (prefix o): a split beside the
+-- focused pane, in its directory, optionally running a command.
 rex.action({
   name = "split",
   title = "Split in Current Directory",
@@ -81,6 +84,8 @@ rex.action({
   end,
 })
 
+-- prefix c / prefix ,: a new tab in the focused pane's directory, optionally
+-- labelled and running a command.
 rex.action({
   name = "new_window",
   title = "New Tab in Current Directory",
@@ -127,6 +132,8 @@ rex.action({
   end,
 })
 
+-- The window of a session.view result that holds BLOCK_ID, in any layer,
+-- else the active window.
 local function window_for_block(view, block_id)
   local windows = view.windows or {}
   if block_id ~= nil then
@@ -216,11 +223,15 @@ rex.action({
 -- opens instead.
 local HOP_FILE = (os.getenv("TMPDIR") or "/tmp") .. "/rex-host-hop"
 
+-- The server (nil for this one) and session ID the last hop left, or nil.
+-- The file holds one line: SERVER, a tab, SESSION_ID; SERVER is empty for
+-- this server.
 local function read_hop()
   local f = io.open(HOP_FILE, "r")
   if not f then
     return nil
   end
+  -- everything up to the first tab, then the rest of the line
   local server, id = (f:read("*l") or ""):match("^([^\t]*)\t(.+)$")
   f:close()
   if id then
@@ -228,6 +239,8 @@ local function read_hop()
   end
 end
 
+-- Stores where this hop leaves from, then shows the session the last hop
+-- left, or opens the host switcher when there is none on another host.
 rex.action({
   name = "host_hop",
   title = "Hop to Last Host",
@@ -247,15 +260,20 @@ rex.action({
   end,
 })
 
--- prefix a: pick a zoxide directory and open the session named after its last
--- two directories (audi-genius/main, as fworktree names worktrees), creating the
--- session in that directory when there is none. The directories come from the
--- machine of the current session. The picker has a fixed width, so the
--- session name is the title and the full path the subtitle.
+-- The session name for DIR: its last two directories (repo/main for
+-- ~/repos/org/repo/main, as worktree_session names worktrees), or the last
+-- one for a directory right under /.
 local function session_name(dir)
   dir = dir:gsub("/+$", "")
+  -- the last two path components, else the last one
   return dir:match("([^/]+/[^/]+)$") or dir:match("([^/]+)$") or dir
 end
+
+-- prefix a: pick a zoxide directory and open the session named after it
+-- (session_name), creating the session in that directory when there is none.
+-- The directories come from the machine of the current session. The picker
+-- has a fixed width, so the session name is the title and the full path the
+-- subtitle.
 
 rex.action({
   name = "session_from_directory",
@@ -269,6 +287,7 @@ rex.action({
       if #items >= 2000 then
         break -- rex.ui.pick's limit
       end
+      -- the path with the home directory as ~
       local short = dir
       if home ~= "" and dir:sub(1, #home) == home then
         short = "~" .. dir:sub(#home + 1)
