@@ -5,7 +5,8 @@
 -- Rex for Mac runs every action on the Mac, from the Mac server's config,
 -- also for a session on the devbox. Then ctx.server is set: rex.session and
 -- rex.block calls go to the devbox, while rex.exec, io and os.getenv stay on
--- the Mac. So paths and commands come from the session's own terminal.
+-- the Mac. So paths come from the session's own terminal, and commands run
+-- on the session's machine with rex.exec.session (M.session_exec).
 
 local M = {}
 
@@ -69,30 +70,27 @@ function M.fish_options(cmd, cwd, fish, title)
   return { cwd = cwd, command = { "fish", "-c", cmd } }
 end
 
--- Run CMD through fish on this machine and return its trimmed stdout, or nil.
--- Through fish so the PATH from conf.d applies: an app-started server has a
--- bare PATH.
-function M.sh(cmd, opts)
-  local argv = { M.FISH or "fish", "-c", cmd }
-  local r = rex.exec(argv, opts or { timeout = 20 })
-  if r == nil or not r.ok then
-    return nil
+-- Run ARGV on the machine of the action's session (the Mac or the devbox)
+-- and return its trimmed output, or nil and a reason when it fails.
+-- rex.exec.session runs it in a hidden terminal there, with the PATH of the
+-- login shell. The output is what that terminal shows: stdout and stderr
+-- together, without colors. opts: block (start in the working directory of
+-- that block's foreground program), cwd, env, timeout (seconds, default 10).
+function M.session_exec(argv, opts)
+  opts = opts or {}
+  local r, err = rex.exec.session(argv, {
+    block = opts.block,
+    cwd = opts.cwd,
+    env = opts.env,
+    timeout = opts.timeout or 10,
+  })
+  if r == nil then
+    return nil, err
   end
-  return (r.stdout:gsub("%s+$", ""))
-end
-
--- M.sh on the machine of the action's session. For a session on another
--- server, that server's `sh` action (actions.lua) runs it from its own
--- config. The app relays the call and gives it 10 seconds.
-function M.session_sh(ctx, cmd)
-  if not ctx.server then
-    return M.sh(cmd)
+  if not r.ok then
+    return nil, r.timed_out and "timed out" or r.output
   end
-  local r, err = rex.server(ctx.server).call("client.action", { action = "sh", args = { cmd = cmd } })
-  if err ~= nil then
-    error(err, 0)
-  end
-  return r.result and r.result.stdout
+  return (r.output:gsub("%s+$", ""))
 end
 
 local function url_decode(s)
@@ -157,7 +155,7 @@ function M.block_info(ctx)
   end
   local root = p.foreground or p.child
   if info.cwd == nil and root and root.pid then
-    local d = M.session_sh(ctx, M.cwd_of_tree_cmd(root.pid))
+    local d = M.session_exec({ "fish", "-c", M.cwd_of_tree_cmd(root.pid) })
     if d and d ~= "" then
       info.cwd = d
     end

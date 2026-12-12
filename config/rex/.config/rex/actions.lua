@@ -262,7 +262,7 @@ rex.action({
   title = "Session from Directory…",
   category = CATEGORY,
   run = function(ctx)
-    local out = h.session_sh(ctx, "zoxide query --list") or ""
+    local out = h.session_exec({ "zoxide", "query", "--list" }) or ""
     local home = h.block_info(ctx).home or os.getenv("HOME") or ""
     local items = {}
     for dir in out:gmatch("[^\n]+") do
@@ -295,19 +295,6 @@ rex.action({
       id = r.session_id
     end
     h.select_session(ctx, id, server)
-  end,
-})
-
--- Internal: a command on this server's machine, for helpers.session_sh in the
--- Mac app's actions on devbox sessions. Short timeout: the app relays the call
--- for 10 seconds.
-rex.action({
-  name = "sh",
-  title = "Run a Command on This Server (internal)",
-  category = CATEGORY,
-  args = { cmd = "string" },
-  run = function(_, args)
-    return { stdout = h.sh(args.cmd, { timeout = 8 }) }
   end,
 })
 
