@@ -133,6 +133,10 @@ popup("o>l", "skill_link", 0.5, 0.5, { hold = true })
 popup(".", "lazygit", 1, 1, { label = "lazygit" })
 -- /: resterm HTTP client in a full-screen popup
 popup("/", "resterm --workspace ~/share/requests -R", 1, 1, { here = false, label = "resterm" })
+-- b: btop in a full-screen popup
+popup("b", "btop", 1, 1, { here = false, label = "btop" })
+-- w: witr in a full-screen popup
+popup("w", "witr", 1, 1, { here = false, label = "witr" })
 -- ,: hunk diff in a dedicated tab
 prefix(",", "new_window", { label = "hunk", cmd = "hunk diff" })
 -- T: tuicr working-tree review, split and zoomed
@@ -177,7 +181,6 @@ prefix("z", "pane.zoom")
 -- `mode-keys vi` and the copy-mode-vi bindings
 prefix("[", "pane.copy_mode.enter")
 prefix("n", "client.tab.next") -- (p is gopass)
-prefix("w", "pane.go_to")
 prefix("shift+4", "session.rename") -- $
 prefix("shift+;", "client.palette.toggle") -- :
 
