@@ -1,5 +1,3 @@
-local augroup_highlight = vim.api.nvim_create_augroup("custom-lsp-references", { clear = true })
-
 -- Read the major version of "typescript" from the nearest package.json.
 -- Returns a number (e.g. 5, 6, 7) or nil if not found / not listed.
 local function ts_major_version(root_dir)
@@ -66,28 +64,6 @@ local function custom_attach(client, bufnr)
   if client.name == "ruff" then
     -- Disable hover in favor of Pyright
     client.server_capabilities.hoverProvider = false
-  end
-
-  -- Set autocommands conditional on server_capabilities
-  -- https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_documentHighlight
-  if client.server_capabilities.documentHighlightProvider then
-    vim.api.nvim_clear_autocmds({ group = augroup_highlight, buffer = bufnr })
-    -- setup autocommand to automatically highlight the word under the cursor. It helps to visualize the references of a variable or function
-    -- under the cursor
-    vim.api.nvim_create_autocmd("CursorHold", {
-      buffer = bufnr,
-      group = augroup_highlight,
-      callback = function()
-        vim.lsp.buf.document_highlight()
-      end,
-    })
-    vim.api.nvim_create_autocmd("CursorMoved", {
-      buffer = bufnr,
-      group = augroup_highlight,
-      callback = function()
-        vim.lsp.buf.clear_references()
-      end,
-    })
   end
 end
 

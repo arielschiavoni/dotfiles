@@ -54,7 +54,10 @@ return {
     },
     -- image files, and images in markdown and other documents
     image = { enabled = true },
-    indent = { enabled = true },
+    indent = {
+      enabled = true,
+      animate = { enabled = false },
+    },
     input = { enabled = true },
     notifier = {
       enabled = true,
@@ -89,7 +92,7 @@ return {
     quickfile = { enabled = true },
     scope = { enabled = true },
     scroll = { enabled = false },
-    statuscolumn = { enabled = true },
+    statuscolumn = { enabled = false },
     words = { enabled = true },
     styles = {},
   },

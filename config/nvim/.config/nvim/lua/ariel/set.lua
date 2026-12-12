@@ -26,9 +26,8 @@ vim.opt.swapfile = false -- disable swapfile
 vim.opt.cmdheight = 1 -- Give more space for displaying messages.
 -- vim.opt.colorcolumn = "80"
 vim.opt.shortmess:append("c") -- Don't pass messages to |ins-completion-menu|.
--- Having longer updatetime (default is 4000 ms = 4 s) leads to noticeable
--- delays and poor user experience.
-vim.opt.updatetime = 50
+-- 250 ms keeps CursorHold diagnostics responsive during brief pauses (default is 4000 ms).
+vim.opt.updatetime = 250
 vim.opt.foldlevelstart = 99 -- don't fold regions of code please!
 vim.opt.autoread = true -- reload file when it is externally changed
 vim.opt.showtabline = 0 -- disable tab line
