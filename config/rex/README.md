@@ -72,7 +72,7 @@ there before reloading.
 | `ctrl+h/j/k/l`   | move between panes; nvim and fzf get the key (`nvim/lua/ariel/navigate.lua`) |
 | `ctrl+a>H/J/K/L` | resize, then the exclusive `resize` mode keeps resizing                      |
 | `ctrl+a>s`       | built-in `session.switch` (Change Session…)                                  |
-| `ctrl+a>a`       | custom `session_from_directory`: zoxide directory → session                  |
+| `ctrl+a>a`       | `fsession` popup: zoxide directory (fzf) → session                           |
 | `` alt+` ``      | `client.host.switch`: between the Mac and the devbox                         |
 
 The fish functions behind the popups drive sessions with the rex CLI:
@@ -81,6 +81,7 @@ The fish functions behind the popups drive sessions with the rex CLI:
 | -------------------------------- | ----------------------------------------- |
 | `fclone`, `fclone_url`           | `_clone_session`: a session that clones   |
 | `fworktree`                      | a session with nvim and fish tabs         |
+| `fsession`                       | a session in a zoxide directory           |
 | `git_pr_cleanup`                 | kills the session with `rex kill`         |
 | `gh_pr_review` (gh-dash `d`/`c`) | `rex new … env … _gh_pr_review_window`    |
 | `agent_mention`                  | `rex send` to the `block:` ID it is given |

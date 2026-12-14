@@ -169,8 +169,8 @@ prefix("q", "client.sidebar.toggle")
 
 -- s: switch session, with Rex's built-in session switcher
 prefix("s", "session.switch")
--- a: session from a zoxide directory (actions.lua)
-prefix("a", "session_from_directory")
+-- a: session from a zoxide directory, picked with fzf (fsession)
+popup("a", "fsession", 0.5, 0.5, { hold = true, here = false, label = "session" })
 
 -- Panes, copy mode, palette -------------------------------------------------
 
