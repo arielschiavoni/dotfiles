@@ -13,7 +13,7 @@ local M = {}
 M.TERMINAL = "com.superlogical.terminal"
 M.SHELL = "com.superlogical.terminal.shell"
 
--- Why fish by absolute path: commands are fish functions (fclone, ...), so
+-- Why fish by absolute path: commands are fish functions (agent_mention, ...), so
 -- they run as `fish -c CMD`. Rex's default login shell would start fish twice
 -- (~70ms per popup); shell = "none" starts it once, but then fish must be
 -- found without a PATH, which differs per machine. The mise path is where the
@@ -198,12 +198,13 @@ function M.in_floating_layer(block_id)
   return false
 end
 
--- Prefix for popup commands: hands the client that pressed the key to the rex
--- CLI inside, so `rex do session.select` in the fish functions switches that
--- app (several apps can be connected: the Mac, an iPad). Only for keys and the
--- palette: from the CLI, ctx.client_id is the CLI itself. For a session on
--- another server it names the app on this server, so it is left out there
--- and `rex do` picks the only connected app.
+-- Prefix for popup commands: hands the client that pressed the key to the
+-- programs inside as REX_CLIENT, which `rex -C` reads. gh-dash passes it on to
+-- the gh_pr_review action (client="$REX_CLIENT"), so the PR's session shows
+-- in that app (several apps can be connected: the Mac, an iPad). Only for keys
+-- and the palette: from the CLI, ctx.client_id is the CLI itself. For a
+-- session on another server it names the app on this server, so it is left
+-- out there.
 local function client_env(ctx)
   if ctx.client_id and not ctx.server and (ctx.origin == "key" or ctx.origin == "palette") then
     return "set -gx REX_CLIENT " .. M.quote(ctx.client_id) .. "; "
@@ -302,14 +303,15 @@ function M.send_line(ctx, text)
 end
 
 -- A session on the server of the action's session, labelled LABEL, with one
--- tab per entry of WINDOWS: { label, cmd, cwd }. cmd is a fish command line;
--- without it the tab runs an interactive shell. ACTIVE is the index of the
+-- tab per entry of WINDOWS: { label, cmd, cwd, title }. cmd is a fish command
+-- line; without it the tab runs an interactive shell. title is the terminal
+-- title while cmd runs, cmd's program name by default (fish_options). ACTIVE is the index of the
 -- tab to show, the last by default. Returns the session's ID.
 function M.new_session(ctx, label, windows, active)
   local fish = M.block_info(ctx).fish
   local initial = {}
   for _, w in ipairs(windows) do
-    local options = w.cmd and M.fish_options(w.cmd, w.cwd, fish) or { cwd = w.cwd }
+    local options = w.cmd and M.fish_options(w.cmd, w.cwd, fish, w.title) or { cwd = w.cwd }
     table.insert(initial, {
       window_label = w.label,
       layout = rex.layout.block({ flavor = M.SHELL, options = options }),
@@ -360,10 +362,11 @@ function M.session_by_label(ctx, label)
   end
 end
 
--- The app's client on a remote server: the one attached to the action's
--- session there, else the first app.
-local function remote_app(ctx, server)
-  local list, err = rex.server(server).call("client.list")
+-- The app's client on SERVER (nil for this one): the one attached to the
+-- action's session there, else the first app.
+local function find_app(ctx, server)
+  local call = server and rex.server(server).call or rex.call
+  local list, err = call("client.list")
   if err ~= nil then
     error(err, 0)
   end
@@ -383,20 +386,25 @@ local function remote_app(ctx, server)
 end
 
 -- Show a session in the app that ran the action.
--- server is the host that holds the session, nil for this one. The app looks
--- up a queued session.select on this server only, so a session on another
--- host goes through that host's connection to the app (client.perform),
--- which needs Remote Control on in Rex's Settings > General.
-function M.select_session(ctx, session_id, server)
-  if server == nil then
+-- server is the host that holds the session, nil for this one. client is the
+-- app to show it in, found when left out. A key or the palette queue
+-- session.select for the app that pressed it. The app looks up a queued
+-- session.select on this server only, and from the CLI (rex do) the client is
+-- the CLI itself, so these cases ask the app through the server that holds
+-- the session (client.perform), which needs Remote Control on in Rex's
+-- Settings > General.
+function M.select_session(ctx, session_id, server, client)
+  local from_app = ctx.origin == "key" or ctx.origin == "palette"
+  if server == nil and client == nil and from_app then
     rex.client.queue("session.select", { session_id = session_id })
     return
   end
-  local client = remote_app(ctx, server)
+  client = client or find_app(ctx, server)
   if client == nil then
-    error("no Rex app connected to " .. server, 0)
+    error("no Rex app connected to " .. (server or "this server"), 0)
   end
-  local _, err = rex.server(server).call("client.perform", {
+  local call = server and rex.server(server).call or rex.call
+  local _, err = call("client.perform", {
     client_id = client,
     action = "session.select",
     args = { session_id = session_id },

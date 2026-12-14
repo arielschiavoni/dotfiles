@@ -66,15 +66,16 @@ keybindings:
   universal: []
   issues: []
   prs:
-    # Both keys delegate to the `gh_pr_review` fish function, which creates a
-    # Rex session + git worktree named after the PR. See
-    # config/fish/.config/fish/functions/gh_pr_review.fish
+    # Both keys run the gh_pr_review Rex action, which opens a Rex session and
+    # git worktree named after the PR (config/rex/.config/rex/git.lua).
+    # REX_CLIENT, set in the Rex popup gh-dash runs in, names the app that
+    # shows the session.
     - key: d
       name: Diff
-      command: gh_pr_review --mode diff --repo "{{.RepoName}}" --pr "{{.PrNumber}}" --branch "{{.HeadRefName}}" --base "{{.BaseRefName}}" --path "{{.RepoPath}}"
+      command: rex do gh_pr_review mode=diff repo="{{.RepoName}}" pr="{{.PrNumber}}" branch="{{.HeadRefName}}" base="{{.BaseRefName}}" path="{{.RepoPath}}" client="$REX_CLIENT"
     - key: c
       name: Code review
-      command: gh_pr_review --mode review --repo "{{.RepoName}}" --pr "{{.PrNumber}}" --branch "{{.HeadRefName}}" --base "{{.BaseRefName}}" --path "{{.RepoPath}}"
+      command: rex do gh_pr_review mode=review repo="{{.RepoName}}" pr="{{.PrNumber}}" branch="{{.HeadRefName}}" base="{{.BaseRefName}}" path="{{.RepoPath}}" client="$REX_CLIENT"
   branches: []
 repoPaths:
   oneaudi/*: ~/repos/oneaudi/*

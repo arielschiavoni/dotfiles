@@ -1,7 +1,7 @@
 # TokyoNight colours for fish and fzf.
 # https://github.com/folke/tokyonight.nvim/blob/main/extras/fish/tokyonight_night.fish
 #
-# Deliberately NOT guarded by `status is-interactive`: fclone and
+# Deliberately NOT guarded by `status is-interactive`: agent_mention and
 # find_password run fzf from a non-interactive `fish -c`, so FZF_DEFAULT_OPTS
 # must be set there too. Setting the fish_color_* variables costs ~1ms, which is
 # not worth splitting this file in two to avoid.

@@ -90,12 +90,10 @@ prefix("1", "goto_session", { label = "notes" })
 
 -- git table (prefix g) ---------------------------------------------------------
 --
--- w, C, x, X: git.lua actions, with pickers and prompts in the palette. c:
--- the fclone fish function, which creates and switches sessions with the rex
--- CLI (functions/_rex_*.fish); hold: the popup closes on success and stays
--- open on failure.
+-- w, c, C, x, X: git.lua actions, with pickers and prompts in the palette.
+-- d: gh-dash, whose d and c keys open a PR's session (gh_pr_review).
 prefix("g>w", "worktree_session")
-popup("g>c", "fclone", 0.5, 0.5, { hold = true, label = "fclone" })
+prefix("g>c", "clone_repo")
 prefix("g>shift+c", "clone_url")
 popup("g>d", "gh dash", 1, 1, { label = "gh dash", title = "gh-dash" })
 prefix("g>x", "pr_cleanup")

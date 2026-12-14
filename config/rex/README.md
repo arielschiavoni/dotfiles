@@ -64,7 +64,7 @@ there before reloading.
 | `init.lua`    | Entry point; loads the others                                      |
 | `helpers.lua` | Popups, splits and tabs in the pane's directory, typing into panes |
 | `actions.lua` | Custom actions (palette category `Custom`), also run with `rex do` |
-| `git.lua`     | Git actions: worktree and clone sessions, PR cleanup               |
+| `git.lua`     | Git actions: worktree, clone and PR sessions, PR cleanup           |
 | `keys.lua`    | The bindings                                                       |
 
 | Keys             | Does                                                                         |
@@ -75,25 +75,27 @@ there before reloading.
 | `ctrl+a>s`       | built-in `session.switch` (Change Session…)                                  |
 | `ctrl+a>a`       | custom `session_from_directory`: zoxide directory → session                  |
 | `ctrl+a>g>w`     | custom `worktree_session`: repo, base branch, name → worktree and session    |
+| `ctrl+a>g>c`     | custom `clone_repo`: GitHub account, repo → a session that clones it         |
 | `ctrl+a>g>C`     | custom `clone_url`: a GitHub URL → a session that clones it                  |
 | `ctrl+a>g>x/X`   | custom `pr_cleanup`: remove the worktree and branch, kill the session        |
+| gh-dash `d`/`c`  | custom `gh_pr_review` (`rex do`): a PR's worktree and session                |
 | `` alt+` ``      | `client.host.switch`: between the Mac and the devbox                         |
 
-The fish functions behind the other popups drive sessions with the rex CLI:
+Fish functions that work with Rex:
 
-| Function                         | Does                                      |
-| -------------------------------- | ----------------------------------------- |
-| `fclone`                         | `_clone_session`: a session that clones   |
-| `gh_pr_review` (gh-dash `d`/`c`) | `rex new … env … _gh_pr_review_window`    |
-| `agent_mention`                  | `rex send` to the `block:` ID it is given |
-| `find_password`, lazygit copy    | OSC 52 to the terminal on the devbox      |
-
-`_rex_session_id` finds a session by label, `_rex_switch` shows it in the app.
+| Function                      | Does                                                        |
+| ----------------------------- | ----------------------------------------------------------- |
+| `_gh_pr_review_window`        | the first tab of a `gh_pr_review` session: worktree, nvim   |
+| `git_clone_bare`              | the clone in a `clone_repo` or `clone_url` session          |
+| `agent_mention`               | `rex send` to the `block:` ID it is given                   |
+| `find_password`, lazygit copy | OSC 52 to the terminal on the devbox                        |
+| `aws_login`, `github_token_*` | typed into the pane (`send_line`): they set shell variables |
 
 ### One-time app setup
 
-- **Remote Control on** (Settings > General): `_rex_switch` runs
-  `rex do session.select`, an app action. The popups pass the app that pressed
+- **Remote Control on** (Settings > General): actions show a session on
+  another host, or one opened from gh-dash, by asking the app to perform
+  `session.select` (`client.perform`). The popups pass the app that pressed
   the key in `REX_CLIENT`.
 - **Show Key Sequence Hints** on: a which-key list after `ctrl+a` or
   `ctrl+a>g`.
