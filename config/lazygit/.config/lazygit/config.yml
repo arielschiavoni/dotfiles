@@ -285,7 +285,8 @@ git:
     - main
   # Prefix to use when skipping hooks. E.g. if set to 'WIP', then pre-commit hooks
   # will be skipped when the commit message starts with 'WIP'
-  skipHookPrefix: WIP
+  skipHookPrefixes:
+    - WIP
   # If true, periodically fetch from remote
   autoFetch: true
   # If true, periodically refresh files and submodules
@@ -407,15 +408,13 @@ os:
   # `open` on the Mac; on the devbox `rex open` hands the link to the Mac
   # running the Rex app. sh -c: lazygit runs this with $SHELL, which is fish.
   openLink: >-
-    sh -c 'if [ "$(uname)" = Darwin ]; then open "$1";
-    else rex open "$1"; fi >/dev/null' _ {{link}}
+    sh -c 'if [ "$(uname)" = Darwin ]; then open "$1"; else rex open "$1"; fi >/dev/null' _ {{link}}
   # CopyToClipboardCmd is the command for copying to clipboard.
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-command-for-copying-to-and-pasting-from-clipboard
   # pbcopy on the Mac, else OSC 52 to the terminal, which Rex hands to the
   # Mac's clipboard.
   copyToClipboardCmd: >-
-    sh -c 'if command -v pbcopy >/dev/null; then printf "%s" "$1" | pbcopy;
-    else printf "\033]52;c;%s\a" "$(printf "%s" "$1" | base64 | tr -d "\n")" >/dev/tty; fi' _ {{text}}
+    sh -c 'if command -v pbcopy >/dev/null; then printf "%s" "$1" | pbcopy; else printf "\033]52;c;%s\a" "$(printf "%s" "$1" | base64 | tr -d "\n")" >/dev/tty; fi' _ {{text}}
   # ReadFromClipboardCmd is the command for reading the clipboard.
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-command-for-copying-to-and-pasting-from-clipboard
   readFromClipboardCmd: ""
