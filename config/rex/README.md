@@ -12,10 +12,10 @@ applies to every session in the app, devbox sessions included. Its actions
 run on the Mac: `rex.session` and `rex.block` calls reach the devbox, but
 `rex.exec`, `io` and `os.getenv` stay on the Mac. `helpers.lua` therefore
 takes the directory, fish and home from the pane's terminal, and runs
-commands with `rex.exec.session`, which starts them on the session's machine.
-The devbox's copy serves clients without a server of their own, such as Rex
-for iOS. The app's Remote Hosts list is stored in the app; see "Rex over SSH"
-in the devbox README for the connection.
+commands on the devbox through its `sh` action. The devbox's copy serves
+clients without a server of their own, such as Rex for iOS. The app's Remote
+Hosts list is stored in the app; see "Rex over SSH" in the devbox README for
+the connection.
 
 ### Local server on the managed Mac
 
