@@ -53,8 +53,6 @@ prefix("shift+l", "resize_repeat", { direction = "right" })
 -- nvim/lua/ariel/navigate.lua). Popups keep the key too.
 local VIM_LIKE = { nvim = true, vim = true, view = true, vimdiff = true, fzf = true }
 
--- A key handler that moves focus to the pane in DIRECTION, or passes the key
--- on to vim-like programs and popups.
 local function navigate(direction)
 	return function(ctx)
 		local name = h.foreground_name(ctx.block_id)
@@ -90,16 +88,15 @@ prefix("1", "goto_session", { label = "notes" })
 
 -- git table (prefix g) ---------------------------------------------------------
 --
--- w, C, x, X: git.lua actions, with pickers and prompts in the palette. c:
--- the fclone fish function, which creates and switches sessions with the rex
--- CLI (functions/_rex_*.fish); hold: the popup closes on success and stays
--- open on failure.
-prefix("g>w", "worktree_session")
+-- The fish functions create and switch sessions with the rex CLI
+-- (functions/_rex_*.fish). hold: the popup closes on success and stays open
+-- on failure.
+popup("g>w", "fworktree", 0.5, 0.5, { hold = true, label = "fworktree" })
 popup("g>c", "fclone", 0.5, 0.5, { hold = true, label = "fclone" })
-prefix("g>shift+c", "clone_url")
+popup("g>shift+c", "fclone_url", 0.5, 0.5, { hold = true, label = " Clone repo from URL " })
 popup("g>d", "gh dash", 1, 1, { label = "gh dash", title = "gh-dash" })
-prefix("g>x", "pr_cleanup")
-prefix("g>shift+x", "pr_cleanup", { force = true })
+popup("g>x", "git_pr_cleanup", 0.5, 0.5, { label = "git_pr_cleanup" })
+popup("g>shift+x", "git_pr_cleanup --force", 0.5, 0.5, { label = "git_pr_cleanup --force" })
 -- typed into the pane: GITHUB_TOKEN must land in the calling shell
 prefix("g>t", "send_line", { text = "github_token_pick" })
 

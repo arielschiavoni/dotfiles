@@ -13,7 +13,7 @@ local M = {}
 M.TERMINAL = "com.superlogical.terminal"
 M.SHELL = "com.superlogical.terminal.shell"
 
--- Why fish by absolute path: commands are fish functions (fclone, ...), so
+-- Why fish by absolute path: commands are fish functions (fworktree, ...), so
 -- they run as `fish -c CMD`. Rex's default login shell would start fish twice
 -- (~70ms per popup); shell = "none" starts it once, but then fish must be
 -- found without a PATH, which differs per machine. The mise path is where the
@@ -43,16 +43,13 @@ M.FISH = find_fish()
 
 -- Single-quote a string for fish: inside '...' only \ and ' are special.
 function M.quote(s)
-  -- backslashes first, so the ones added for quotes are not doubled
   return "'" .. tostring(s):gsub("\\", "\\\\"):gsub("'", "\\'") .. "'"
 end
 
 -- Program name for a pane's title: the basename of CMD's first word, as
 -- fish_title does ("lazygit", "hunk", "gh").
 function M.command_name(cmd)
-  -- the first run of characters that are not blanks or ; | &
   local word = tostring(cmd):match("^%s*([^%s;|&]+)") or ""
-  -- what follows the last slash
   return word:match("([^/]+)$") or word
 end
 
@@ -65,7 +62,6 @@ end
 function M.fish_options(cmd, cwd, fish, title)
   title = title or M.command_name(cmd)
   if title ~= "" then
-    -- OSC 2 (ESC ] 2 ; TITLE BEL) sets the terminal's title
     cmd = "printf '\\033]2;%s\\007' " .. M.quote(title) .. "; " .. cmd
   end
   if fish then
@@ -97,9 +93,7 @@ function M.session_exec(argv, opts)
   return (r.output:gsub("%s+$", ""))
 end
 
--- Decode the %XX escapes of a file URL's path (%20 is a space).
 local function url_decode(s)
-  -- %% is a literal %, then two hex digits
   return (s:gsub("%%(%x%x)", function(hex)
     return string.char(tonumber(hex, 16))
   end))
@@ -109,17 +103,14 @@ end
 -- runs as root), of its oldest readable descendant. A pane started with a
 -- command (`fish -c pi`) has no job control, so its foreground process group
 -- is login's and Rex reports login as the foreground process.
--- A breadth-first walk: PID first, then its children, grandchildren, ...
 function M.cwd_of_tree_cmd(pid)
   return table.concat({
     "set -l queue " .. tostring(pid),
-    -- every process as "PID PPID", read once
     "set -l tree (ps -A -o pid= -o ppid=)",
     "while set -q queue[1]",
     "  set -l p $queue[1]",
     "  set -e queue[1]",
     "  set -l d",
-    -- Linux: /proc/PID/cwd; macOS: lsof's cwd entry, the n-prefixed line
     "  if test -d /proc/$p",
     "    set d (readlink /proc/$p/cwd 2>/dev/null)",
     "  else",
@@ -129,7 +120,6 @@ function M.cwd_of_tree_cmd(pid)
     "    echo $d",
     "    exit 0",
     "  end",
-    -- queue the children: the lines whose PPID is p
     "  for l in $tree",
     "    set -l f (string split -n ' ' -- $l)",
     '    test "$f[2]" = $p; and set -a queue $f[1]',
@@ -140,9 +130,8 @@ function M.cwd_of_tree_cmd(pid)
 end
 
 -- The focused block's machine, read from its terminal:
---   cwd   the working directory of the foreground process (nvim, a shell,
---         ...), else the last directory the shell reported with OSC 7
---         (file://host/path), else the walk of cwd_of_tree_cmd
+--   cwd   the working directory of the foreground process (nvim, a shell, ...), else the last directory
+--         the shell reported with OSC 7 (file://host/path)
 --   fish  the fish for commands there: the pane's shell when it is fish,
 --         else M.FISH for a session on this machine
 --   home  the home directory there
@@ -161,7 +150,6 @@ function M.block_info(ctx)
   else
     local w = rex.block.call(M.TERMINAL, "pwd", { block_id = ctx.block_id })
     if w and w.pwd then
-      -- drop file://host, keeping the path
       info.cwd = url_decode((w.pwd:gsub("^file://[^/]*", "")))
     end
   end
@@ -229,13 +217,11 @@ function M.popup(ctx, opts)
   end
   local cmd = client_env(ctx) .. opts.cmd
   if opts.hold then
-    -- on a non-zero status, wait for a key before the popup closes
     cmd = cmd
       .. "; set -l rc $status; if test $rc -ne 0; echo; "
       .. 'read -n1 -P "[exited $rc - press a key to close] "; end'
   end
   local r, err = rex.session.new_layer({
-    -- x, y, width, height as fractions of the window: centred
     bounds = { (1 - w) / 2, (1 - h) / 2, w, h },
     focus = true,
     layout = rex.layout.block({
@@ -270,10 +256,10 @@ function M.split(ctx, direction, cmd)
 end
 
 -- A new tab, optionally labelled, in the focused block's directory, running
--- cmd. The app keeps showing its selected tab, so it is asked to go to the
--- new one. It learns of the tab from a server event, and a go-to-tab that
--- arrives first fails as "not available", so the action waits a moment
--- before returning.
+-- cmd. The app keeps
+-- showing its selected tab, so it is asked to go to the new one. It learns of
+-- the tab from a server event, and a go-to-tab that arrives first fails as
+-- "not available", so the action waits a moment before returning.
 function M.new_window(ctx, label, cmd)
   local info = M.block_info(ctx)
   local options = cmd and M.fish_options(cmd, info.cwd, info.fish) or { cwd = info.cwd }
@@ -284,7 +270,6 @@ function M.new_window(ctx, label, cmd)
   if err ~= nil then
     error(err, 0)
   end
-  -- client.tab.goto takes the tab's position, not its ID
   local view = rex.session.view({}) or {}
   for i, win in ipairs(view.windows or {}) do
     if win.window_id == r.window_id then
@@ -301,37 +286,6 @@ function M.send_line(ctx, text)
   rex.block.call(M.TERMINAL, "write", { block_id = ctx.block_id, data = text .. "\r" })
 end
 
--- A session on the server of the action's session, labelled LABEL, with one
--- tab per entry of WINDOWS: { label, cmd, cwd }. cmd is a fish command line;
--- without it the tab runs an interactive shell. ACTIVE is the index of the
--- tab to show, the last by default. Returns the session's ID.
-function M.new_session(ctx, label, windows, active)
-  local fish = M.block_info(ctx).fish
-  local initial = {}
-  for _, w in ipairs(windows) do
-    local options = w.cmd and M.fish_options(w.cmd, w.cwd, fish) or { cwd = w.cwd }
-    table.insert(initial, {
-      window_label = w.label,
-      layout = rex.layout.block({ flavor = M.SHELL, options = options }),
-    })
-  end
-  local r, err = rex.call("session.create", { label = label, initial_windows = initial })
-  if err ~= nil then
-    error(err, 0)
-  end
-  -- session.create activates the last tab. An action can only change its own
-  -- session (other sessions answer "stream is not attached"), so the rex CLI
-  -- on the session's machine, which attaches, focuses the tab. If that
-  -- fails, the last tab stays active.
-  local win = active and active ~= #initial and r.initial_windows[active]
-  if win then
-    M.session_exec({ "rex", "window", "focus", "-s", r.session_id, win.window_id })
-  end
-  return r.session_id
-end
-
--- The ID of the first session in a session.list result whose label is
--- exactly LABEL, or nil.
 local function find_label(list, label)
   for _, s in ipairs((list or {}).sessions or {}) do
     if s.label == label then
@@ -368,7 +322,6 @@ local function remote_app(ctx, server)
     error(err, 0)
   end
   local first
-  -- an app (not a CLI or script) attached to the action's session wins
   for _, c in ipairs(list.clients or {}) do
     if c.info and c.info.kind == "app" then
       first = first or c.client_id

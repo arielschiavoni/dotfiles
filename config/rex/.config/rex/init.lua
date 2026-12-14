@@ -7,14 +7,12 @@
 --                into a pane
 --   actions.lua  custom actions for what Rex has no built-in action for
 --                (palette category "Custom")
---   git.lua      git actions: worktree and clone sessions, PR cleanup
 --   keys.lua     the bindings
 --
--- The fish functions behind some popups (fclone, gh_pr_review, ...) drive
--- sessions with the rex CLI; see config/rex/README.md.
+-- The fish functions behind the popups (fworktree, fclone, git_pr_cleanup,
+-- gh_pr_review, ...) drive sessions with the rex CLI; see config/rex/README.md.
 
 require("actions")
-require("git")
 require("keys")
 
 -- Repeat mode ----------------------------------------------------------------

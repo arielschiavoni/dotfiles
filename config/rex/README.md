@@ -61,10 +61,9 @@ there before reloading.
 
 | File          | Holds                                                              |
 | ------------- | ------------------------------------------------------------------ |
-| `init.lua`    | Entry point; loads the others                                      |
+| `init.lua`    | Entry point; loads the two below                                   |
 | `helpers.lua` | Popups, splits and tabs in the pane's directory, typing into panes |
 | `actions.lua` | Custom actions (palette category `Custom`), also run with `rex do` |
-| `git.lua`     | Git actions: worktree and clone sessions, PR cleanup               |
 | `keys.lua`    | The bindings                                                       |
 
 | Keys             | Does                                                                         |
@@ -74,16 +73,15 @@ there before reloading.
 | `ctrl+a>H/J/K/L` | resize, then the exclusive `resize` mode keeps resizing                      |
 | `ctrl+a>s`       | built-in `session.switch` (Change Session…)                                  |
 | `ctrl+a>a`       | custom `session_from_directory`: zoxide directory → session                  |
-| `ctrl+a>g>w`     | custom `worktree_session`: repo, base branch, name → worktree and session    |
-| `ctrl+a>g>C`     | custom `clone_url`: a GitHub URL → a session that clones it                  |
-| `ctrl+a>g>x/X`   | custom `pr_cleanup`: remove the worktree and branch, kill the session        |
 | `` alt+` ``      | `client.host.switch`: between the Mac and the devbox                         |
 
-The fish functions behind the other popups drive sessions with the rex CLI:
+The fish functions behind the popups drive sessions with the rex CLI:
 
 | Function                         | Does                                      |
 | -------------------------------- | ----------------------------------------- |
-| `fclone`                         | `_clone_session`: a session that clones   |
+| `fclone`, `fclone_url`           | `_clone_session`: a session that clones   |
+| `fworktree`                      | a session with nvim and fish tabs         |
+| `git_pr_cleanup`                 | kills the session with `rex kill`         |
 | `gh_pr_review` (gh-dash `d`/`c`) | `rex new … env … _gh_pr_review_window`    |
 | `agent_mention`                  | `rex send` to the `block:` ID it is given |
 | `find_password`, lazygit copy    | OSC 52 to the terminal on the devbox      |
