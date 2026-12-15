@@ -66,6 +66,7 @@ zoxide = "latest"
 "npm:agent-browser" = { version = "latest", allow_builds = ["agent-browser"] }
 # Page audits; finds the same /usr/bin/chromium.
 "npm:lighthouse" = "latest"
+"npm:@adobe/aio-cli" = "latest"
 "npm:@asg-song/bork-cli" = { version = "latest", minimum_release_age = "0s" }
 
 [settings]
