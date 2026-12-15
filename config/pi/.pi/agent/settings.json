@@ -12,7 +12,7 @@
     "github-copilot/gpt-6-luna",
     "github-copilot/gpt-6.1-terra",
     "github-copilot/gpt-6.2-sol",
-    "github-copilot/gpt-6.2-astra",
+    "github-copilot/gpt-6.3-astra",
     "github-copilot/claude-haiku-5.5",
     "github-copilot/claude-sonnet-5.5",
     "github-copilot/claude-opus-5.5",
@@ -38,4 +38,3 @@
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0"
   }
 }
-
