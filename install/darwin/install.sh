@@ -185,6 +185,10 @@ BUNDLE_FLAGS=""
 if [ "$SKIP_UPGRADE" -eq 0 ]; then
   log "updating Homebrew"
   brew update || fail "brew update"
+  # Upgrade all installed formulae first so transitive dependencies stay in
+  # sync with bumped shared libraries (e.g. node and llhttp).
+  log "upgrading Homebrew packages"
+  brew upgrade || fail "brew upgrade"
 else
   BUNDLE_FLAGS="--no-upgrade"
 fi

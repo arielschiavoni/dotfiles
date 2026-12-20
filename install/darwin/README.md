@@ -42,7 +42,7 @@ It pulls the repo, re-runs itself from the pulled copy, and converges:
 
 | Step           | What it does                                                               |
 | -------------- | -------------------------------------------------------------------------- |
-| Homebrew       | Installed if missing; `brew update`, `brew bundle install` (upgrades too)  |
+| Homebrew       | Installed if missing; `brew update`, `brew upgrade`, `brew bundle install` |
 | Rust           | `rustup` installed or updated; `tools/crates` built, retired ones removed  |
 | Config         | Broken links into `config/` removed, packages stowed one at a time         |
 | Shell          | `/opt/homebrew/bin/fish` in `/etc/shells` and set as login shell           |
